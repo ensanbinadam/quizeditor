@@ -1,0 +1,3331 @@
+
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>الاختبار التفاعلي - نسخة المعلم</title>
+
+    <!-- خط -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;500;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- DOMPurify لحماية HTML المُحمّل -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"
+      defer
+    ></script>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family: "Tajawal", "Segoe UI", "Noto Sans Arabic", Tahoma, Geneva,
+          Verdana, sans-serif;
+      }
+      body {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        min-height: 100vh;
+        margin: 0;
+        padding: 20px;
+        color: #fff;
+      }
+      .container {
+        max-width: 900px;
+        margin: 20px auto;
+        opacity: 0;
+        transform: translateY(20px);
+        animation: fadeIn 0.5s ease-out forwards;
+      }
+      .header {
+        text-align: center;
+        margin-bottom: 18px;
+      }
+      .quiz-box {
+        background: rgba(255, 255, 255, 0.96);
+        border-radius: 15px;
+        padding: 24px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        color: #333;
+        position: relative;
+        overflow: auto;
+      }
+      .question {
+        font-size: 1.4em;
+        margin-bottom: 18px;
+        font-weight: 700;
+        line-height: 1.5;
+        text-align: right;
+      }
+      .options {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+      @media (min-width: 769px) {
+        .options[data-layout="4x1"] {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+      }
+      .options-row {
+        display: grid;
+        gap: 10px;
+      }
+      .options-two {
+        grid-template-columns: repeat(2, 1fr);
+        max-width: 500px;
+        margin: 0 auto;
+      }
+      .options-three {
+        grid-template-columns: repeat(3, 1fr);
+        max-width: 750px;
+        margin: 0 auto;
+      }
+
+      .option {
+        background: #f8f9fa;
+        padding: 12px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: 0.2s;
+        border: 2px solid transparent;
+        min-height: 110px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .option:hover {
+        transform: translateX(8px);
+        background: #eef1f4;
+      }
+      .option.correct {
+        background: #28a745 !important;
+        color: #fff !important;
+      }
+      .option.wrong {
+        background: #dc3545 !important;
+        color: #fff !important;
+      }
+      .option[aria-disabled="true"] {
+        pointer-events: none;
+        opacity: 0.9;
+      }
+
+      :root {
+        --max-img-desktop: 60vh;
+        --max-img-mobile: 45vh;
+      }
+
+      .question-image,
+      .reading-text-image {
+        width: 100%;
+        height: auto;
+        object-fit: contain;
+        max-height: var(--max-img-desktop);
+        border-radius: 8px;
+        margin: 8px 0;
+        display: block;
+      }
+
+      .reading-text-content img,
+      .question-text img {
+        max-width: 100%;
+        height: auto;
+        object-fit: contain;
+        max-height: var(--max-img-desktop);
+        display: block;
+        margin: 8px auto;
+      }
+
+      @media (max-width: 768px) {
+        .question-image,
+        .reading-text-image,
+        .reading-text-content img,
+        .question-text img {
+          max-height: var(--max-img-mobile);
+        }
+      }
+      .option-content img {
+        width: 100%;
+        max-height: 90px;
+        object-fit: contain;
+        border-radius: 6px;
+        display: block;
+      }
+      .option-image {
+        background: transparent !important;
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+        margin-top: 16px;
+      }
+      .nav-btn {
+        background: #007bff;
+        color: #fff;
+        border: none;
+        padding: 10px 22px;
+        border-radius: 20px;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .nav-btn:disabled {
+        background: #6c757d;
+        cursor: not-allowed;
+      }
+      .pause-btn {
+        background: #ffc107;
+        color: #000;
+      }
+
+      .progress-bar {
+        height: 8px;
+        background: #dee2e6;
+        border-radius: 4px;
+        margin: 16px 0;
+        overflow: hidden;
+      }
+      .progress {
+        height: 100%;
+        background: #4caf50;
+        width: 0;
+        transition: width 0.3s ease;
+      }
+
+      .score-board {
+        text-align: center;
+        font-size: 1.5em;
+        display: none;
+      }
+      .restart-btn {
+        background: #007bff;
+        color: #fff;
+        border: none;
+        padding: 12px 28px;
+        border-radius: 25px;
+        cursor: pointer;
+        font-size: 1.05em;
+        margin: 18px auto;
+        display: block;
+        transition: transform 0.2s ease;
+      }
+
+      .reading-text {
+        background: rgba(255, 255, 255, 0.9);
+        color: #1e3c72;
+        padding: 16px;
+        border-radius: 12px;
+        margin-bottom: 16px;
+        font-size: 1.1em;
+        line-height: 1.8;
+        font-weight: 500;
+        text-align: right;
+      }
+
+      .config-btn {
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        background: #fff;
+        border: none;
+        border-radius: 50%;
+        width: 44px;
+        height: 44px;
+        cursor: pointer;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+      }
+
+      @keyframes fadeIn {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .counters {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: -8px 0 16px 0;
+        padding: 14px;
+        background: rgba(255, 255, 255, 0.96);
+        border-radius: 10px;
+        font-weight: 600;
+        color: #2a5298;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+        font-size: 1.05em;
+        gap: 10px;
+      }
+      #timer {
+        flex: 1;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.9);
+        padding: 8px 18px;
+        border-radius: 24px;
+        font-weight: 800;
+      }
+      #questionCounter::before {
+        content: "📌 ";
+        margin-left: 6px;
+      }
+      #scoreCounter::before {
+        content: "🏆 ";
+        margin-left: 6px;
+      }
+      #timer::before {
+        content: "⏳";
+        font-size: 1.2em;
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.08);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      .question-content {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .option-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+      }
+      .option-text {
+        text-align: center;
+        padding: 4px;
+        width: 100%;
+        font-size: 18px;
+        font-weight: 700;
+        color: #333;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+      }
+
+      .buttons-container {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin: 14px 0;
+      }
+      .action-btn {
+        background: #007bff;
+        color: #fff;
+        border: none;
+        padding: 10px 18px;
+        border-radius: 20px;
+        cursor: pointer;
+        transition: 0.2s;
+        font-size: 0.95em;
+      }
+      .action-btn.settings-btn {
+        background: #6c757d;
+      }
+      .action-btn.sample {
+        background: #28a745;
+      }
+
+      .settings-panel {
+        background: #fff;
+        padding: 16px;
+        border-radius: 10px;
+        margin-bottom: 16px;
+        color: #333;
+        border: 1px solid #ccc;
+        margin-top: 10px;
+        max-width: 640px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+        display: none;
+      }
+      .settings-title {
+        font-weight: 800;
+        margin-bottom: 10px;
+        font-size: 18px;
+      }
+      .settings-option {
+        margin-bottom: 10px;
+      }
+      .settings-option label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: 600;
+      }
+      .settings-option select,
+      .settings-option input,
+      .settings-option textarea {
+        width: 100%;
+        padding: 8px;
+        border-radius: 6px;
+        border: 1px solid #ddd;
+      }
+
+      .config-panel {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: #fff;
+        padding: 22px;
+        border-radius: 14px;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+        display: none;
+        color: #333;
+        z-index: 9999;
+        width: 92%;
+        max-width: 520px;
+      }
+      .form-control {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        resize: vertical;
+      }
+      .form-group {
+        margin-top: 12px;
+      }
+
+      footer {
+        position: relative;
+        /* width: 100%;  ← احذفها */
+        max-width: 900px; /* يطابق .container */
+        margin: 16px auto; /* يُوسّط التذييلين */
+        text-align: center;
+        padding: 10px;
+        background: #f1f1f1;
+        color: #333;
+        direction: rtl;
+        border-radius: 10px;
+      }
+
+      .reading-text-content,
+      .question-text,
+      .option-text {
+        white-space: pre-line;
+      }
+
+      @media (max-width: 768px) {
+        .options {
+          grid-template-columns: 1fr;
+        }
+        .option {
+          min-height: 100px;
+        }
+        .question {
+          font-size: 1.2em;
+        }
+      }
+
+      .reading-text a,
+      .question a,
+      .option-text a {
+        text-decoration: underline;
+      }
+
+      .option:focus,
+      .option:focus-visible {
+        outline: 3px solid #007bff;
+        outline-offset: 2px;
+      }
+      .nav-btn:focus,
+      .action-btn:focus {
+        outline: 3px solid #2a5298;
+        outline-offset: 2px;
+      }
+
+      /* أدوات وسائط صغيرة داخل لوحة التحرير */
+      .inline-tools {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 6px;
+      }
+      .tiny-btn {
+        padding: 4px 8px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        background: #e9ecef;
+        color: #333;
+        font-size: 0.85em;
+      }
+      .tiny-btn.del {
+        background: #dc3545;
+        color: #fff;
+      }
+      .tiny-btn.paste {
+        background: #17a2b8;
+        color: #fff;
+      }
+      .preview-img {
+        display: none;
+        max-width: 100%;
+        max-height: 160px;
+        margin: 8px 0;
+        border-radius: 8px;
+      }
+      .preview-audio {
+        display: none;
+        width: 100%;
+        margin: 8px 0;
+      }
+      /* صف واحد للأزرار العلوية + تقليل المسافات والحجم */
+      #teacherButtons {
+        flex-wrap: nowrap; /* يمنع النزول لسطر ثانٍ على الشاشات العريضة */
+        gap: 6px; /* تقليل المسافة بين الأزرار */
+        margin: 15px 0; /* تقليل الهوامش العلوية/السفلية قليلاً */
+        overflow-x: auto; /* في حال لم تتّسع الشاشة يَظهر تمرير أفقي بدل كسر السطر */
+        scrollbar-width: thin; /* (اختياري) شريط تمرير أنحف في فايرفوكس */
+        -webkit-overflow-scrolling: touch; /* (اختياري) تمرير سلس على iOS */
+      }
+
+      #teacherButtons .action-btn {
+        padding: 10px 10px; /* تقليل حجم الزر */
+        font-size: 0.95em; /* تصغير النص */
+        border-radius: 16px;
+        white-space: nowrap; /* يمنع تقطيع نص الزر داخل نفسه */
+        font-size: clamp(12px, 0.9vw, 14px);
+      }
+      /* على الموبايل اسمح باللف كي لا يضيق العرض */
+      @media (max-width: 768px) {
+        #teacherButtons {
+          flex-wrap: wrap;
+        }
+      }
+      #quizFooter a.footer-link-wrap,
+      #teacherFooter a.footer-link-wrap {
+        display: block;
+        color: inherit;
+        text-decoration: none;
+      }
+      #quizFooter a.footer-link-wrap:hover,
+      #teacherFooter a.footer-link-wrap:hover {
+        text-decoration: underline;
+      }
+
+      .header-grid {
+        display: grid;
+        grid-template-columns: 140px 1fr; /* يمين شعار، يسار نص */
+        align-items: center;
+        gap: 12px;
+        text-align: unset; /* لا نفرض مركز */
+      }
+      .header-logo {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .header-main h1 {
+        margin: 0 0 6px 0;
+      }
+      @media (max-width: 600px) {
+        .header-grid {
+          grid-template-columns: 100px 1fr;
+          gap: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <button
+      class="config-btn"
+      onclick="toggleConfigPanel()"
+      aria-label="Control Panel"
+    >
+      ⚙️
+    </button>
+    <div class="container">
+      <div class="header header-grid">
+        <!-- يمين: شعار -->
+        <div class="header-logo">
+          <img
+            id="quizLogo"
+            alt="شعار"
+            style="display: none; max-width: 100%; height: auto"
+          />
+        </div>
+
+        <!-- يسار: عنوان وتوجيهات -->
+        <div class="header-main">
+          <h1 id="quizTitle">الاختبار التفاعلي</h1>
+          <p id="instructions">اختر الإجابة الصحيحة لكل سؤال</p>
+        </div>
+      </div>
+
+      <div class="buttons-container" id="teacherButtons">
+        <button class="action-btn" id="loadButton">تحميل الأسئلة</button>
+        <button
+          class="action-btn settings-btn"
+          id="settingsBtn"
+          onclick="toggleSettingsPanel()"
+        >
+          إعدادات العرض
+        </button>
+        <button class="action-btn" id="editButton" onclick="toggleEditMode()">
+          تحرير السؤال
+        </button>
+        <button class="action-btn" id="saveQuestionsButton">حفظ الأسئلة</button>
+        <button class="action-btn" id="saveAppButton">نسخة الطالب</button>
+        <button
+          class="action-btn"
+          id="resetProgressBtn"
+          onclick="resetProgress()"
+        >
+          تصفير التقدم
+        </button>
+        <button
+          class="action-btn"
+          id="resetQuestionsBtn"
+          onclick="resetQuestions()"
+        >
+          تصفير الأسئلة
+        </button>
+      </div>
+
+      <!-- لوحة Edit Question (أضيف حذف ولصق للوسائط) -->
+      <div
+        class="settings-panel"
+        id="editPanel"
+        style="display: none; text-align: right"
+      >
+        <div class="settings-title">تحرير السؤال</div>
+
+        <div class="settings-option">
+          <label for="editReadingText">النص القرائي:</label>
+          <textarea
+            id="editReadingText"
+            class="form-control"
+            rows="4"
+          ></textarea>
+
+          <div class="inline-tools">
+            <div>
+              <label for="editReadingImage">صورة النص القرائي:</label>
+              <input type="file" id="editReadingImage" accept="image/*" />
+              <button
+                type="button"
+                class="tiny-btn paste"
+                id="readingImagePasteBtn"
+              >
+                لصق
+              </button>
+              <button
+                type="button"
+                class="tiny-btn del"
+                id="readingImageClearBtn"
+              >
+                حذف
+              </button>
+              <img id="readingImagePreview" class="preview-img" />
+            </div>
+
+            <div>
+              <label for="editReadingAudio">الصوت القرائي:</label>
+              <div class="inline-tools">
+                <button
+                  type="button"
+                  class="nav-btn"
+                  style="padding: 6px 12px"
+                  onclick="document.getElementById('editReadingAudio').click()"
+                >
+                  إدراج صوت
+                </button>
+                <input
+                  type="file"
+                  id="editReadingAudio"
+                  accept="audio/*"
+                  style="display: none"
+                />
+                <button
+                  type="button"
+                  class="tiny-btn del"
+                  id="readingAudioClearBtn"
+                >
+                  حذف الصوت
+                </button>
+              </div>
+              <audio
+                id="readingAudioPreview"
+                class="preview-audio"
+                controls
+                preload="none"
+              ></audio>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-option">
+          <label for="editQuestionText">نص السؤال:</label>
+          <input type="text" id="editQuestionText" class="form-control" />
+          <div class="inline-tools">
+            <label for="editQuestionImage">صورة السؤال:</label>
+            <input type="file" id="editQuestionImage" accept="image/*" />
+            <button
+              type="button"
+              class="tiny-btn paste"
+              id="questionImagePasteBtn"
+            >
+              لصق
+            </button>
+            <button
+              type="button"
+              class="tiny-btn del"
+              id="questionImageClearBtn"
+            >
+              حذف
+            </button>
+          </div>
+          <img id="questionImagePreview" class="preview-img" />
+        </div>
+
+        <div class="settings-option">
+          <label>الخيارات</label>
+          <div style="display: grid; gap: 10px">
+            <div>
+              <input type="radio" name="correctOption" id="correct1" />
+              <label for="editOption1">الخيار 1:</label>
+              <input type="text" id="editOption1" class="form-control" />
+              <div class="inline-tools">
+                <input type="file" id="editOptionImage1" accept="image/*" />
+                <button
+                  type="button"
+                  class="tiny-btn paste"
+                  id="optionImagePasteBtn1"
+                >
+                  لصق
+                </button>
+                <button
+                  type="button"
+                  class="tiny-btn del"
+                  id="optionImageClearBtn1"
+                >
+                  حذف
+                </button>
+              </div>
+              <img id="optionImagePreview1" class="preview-img" />
+            </div>
+            <div>
+              <input type="radio" name="correctOption" id="correct2" />
+              <label for="editOption2">الخيار 2:</label>
+              <input type="text" id="editOption2" class="form-control" />
+              <div class="inline-tools">
+                <input type="file" id="editOptionImage2" accept="image/*" />
+                <button
+                  type="button"
+                  class="tiny-btn paste"
+                  id="optionImagePasteBtn2"
+                >
+                  لصق
+                </button>
+                <button
+                  type="button"
+                  class="tiny-btn del"
+                  id="optionImageClearBtn2"
+                >
+                  حذف
+                </button>
+              </div>
+              <img id="optionImagePreview2" class="preview-img" />
+            </div>
+            <div>
+              <input type="radio" name="correctOption" id="correct3" />
+              <label for="editOption3">الخيار 3:</label>
+              <input type="text" id="editOption3" class="form-control" />
+              <div class="inline-tools">
+                <input type="file" id="editOptionImage3" accept="image/*" />
+                <button
+                  type="button"
+                  class="tiny-btn paste"
+                  id="optionImagePasteBtn3"
+                >
+                  لصق
+                </button>
+                <button
+                  type="button"
+                  class="tiny-btn del"
+                  id="optionImageClearBtn3"
+                >
+                  حذف
+                </button>
+              </div>
+              <img id="optionImagePreview3" class="preview-img" />
+            </div>
+            <div>
+              <input type="radio" name="correctOption" id="correct4" />
+              <label for="editOption4">الخيار 4:</label>
+              <input type="text" id="editOption4" class="form-control" />
+              <div class="inline-tools">
+                <input type="file" id="editOptionImage4" accept="image/*" />
+                <button
+                  type="button"
+                  class="tiny-btn paste"
+                  id="optionImagePasteBtn4"
+                >
+                  لصق
+                </button>
+                <button
+                  type="button"
+                  class="tiny-btn del"
+                  id="optionImageClearBtn4"
+                >
+                  حذف
+                </button>
+              </div>
+              <img id="optionImagePreview4" class="preview-img" />
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="settings-option"
+          style="
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+          "
+        >
+          <label>ملاحظة:</label>
+          <p style="font-size: 0.9em; color: #555; margin: 0">
+            عند حفظ السؤال، سيتم فتح نموذج لسؤال جديد فارغ تلقائياً لتسهيل
+            الإضافة المتسلسلة. لإغلاق المحرر، اضغط على زر "إلغاء".
+          </p>
+        </div>
+
+        <div
+          class="settings-footer"
+          style="
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+          "
+        >
+          <button
+            class="nav-btn"
+            onclick="saveEdit()"
+            style="background: #28a745"
+          >
+            حفظ
+          </button>
+          <button
+            class="nav-btn"
+            onclick="addNewQuestion()"
+            style="background: #007bff"
+          >
+            إضافة سؤال
+          </button>
+          <button
+            class="nav-btn"
+            onclick="duplicateCurrentQuestion()"
+            style="background: #17a2b8"
+          >
+            نسخ السؤال
+          </button>
+          <button
+            class="nav-btn"
+            onclick="deleteCurrentQuestion()"
+            style="background: #dc3545"
+          >
+            حذف السؤال
+          </button>
+          <button class="nav-btn" onclick="cancelEdit()">إلغاء</button>
+        </div>
+      </div>
+
+      <div class="settings-panel" id="settingsPanel" style="text-align: right">
+        <div class="settings-title">إعدادات العرض</div>
+        <div class="settings-option">
+          <label for="numeralType">شكل الأرقام:</label>
+          <select id="numeralType" onchange="changeNumeralType()">
+            <option value="arabic">أرقام عربية غربية (1, 2, 3)</option>
+            <option value="eastern" selected>
+              أرقام عربية شرقية (١, ٢, ٣)
+            </option>
+          </select>
+        </div>
+
+        <div class="settings-option">
+          <button
+            onclick="cleanEasternNumerals()"
+            style="
+              margin-top: 8px;
+              background-color: #dc3545;
+              color: white;
+              padding: 6px 10px;
+              border: none;
+              border-radius: 6px;
+              cursor: pointer;
+            "
+          >
+            تحويل الأرقام الشرقية في الأسئلة
+          </button>
+        </div>
+
+        <div class="settings-option">
+          <label for="questionTime">وقت السؤال (بالثواني):</label>
+          <input
+            id="questionTime"
+            type="number"
+            min="5"
+            max="180"
+            value="30"
+            onchange="changeQuestionTime()"
+          />
+        </div>
+
+        <div class="settings-option">
+          <label for="optionsLayout">الاختيارات:</label>
+          <select id="optionsLayout" onchange="changeOptionsLayout()">
+            <option value="2x2" selected>شبكة ٢×٢ (افتراضي)</option>
+            <option value="4x1">صف واحد ٤×١</option>
+          </select>
+        </div>
+
+        <div class="settings-footer">
+          <button class="nav-btn" onclick="toggleSettingsPanel()">
+            حفظ وإغلاق
+          </button>
+        </div>
+      </div>
+
+      <div class="counters" id="countersBox">
+        <div id="questionCounter" aria-live="polite"></div>
+        <div id="timer" aria-live="polite"></div>
+        <div id="scoreCounter" aria-live="polite"></div>
+      </div>
+
+      <div class="reading-text" id="readingText" style="display: none"></div>
+
+      <div class="quiz-box">
+        <div class="question" id="question"></div>
+        <div class="options" id="options"></div>
+        <div class="controls">
+          <button
+            class="nav-btn"
+            id="prevBtn"
+            onclick="previousQuestion()"
+            disabled
+          >
+            السابق
+          </button>
+          <button
+            class="nav-btn pause-btn"
+            id="pauseBtn"
+            onclick="togglePause()"
+          >
+            إيقاف مؤقت
+          </button>
+          <button
+            class="nav-btn"
+            id="nextBtn"
+            onclick="nextQuestion()"
+            disabled
+          >
+            التالي
+          </button>
+        </div>
+        <div class="progress-bar">
+          <div class="progress" id="progress"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="score-board" id="scoreBoard">
+      <h2>
+        نتيجتك النهائية: <span id="finalScore">٠</span>/<span
+          id="totalQuestions"
+          >٠</span
+        >
+      </h2>
+      <button class="restart-btn" onclick="restartQuiz()">
+        إعادة المحاولة
+      </button>
+    </div>
+
+    <div class="config-panel" id="configPanel" style="text-align: right">
+      <h3>لوحة التحكم</h3>
+      <label for="titleInput">عنوان الاختبار:</label>
+      <input class="form-control" id="titleInput" type="text" />
+      <label for="instructionsInput" class="form-group">التعليمات:</label>
+      <textarea class="form-control" id="instructionsInput" rows="4"></textarea>
+      <div class="form-group">
+        <label for="footerInput">نص التذييل:</label>
+        <textarea class="form-control" id="footerInput" rows="3">
+إعداد وتصميم / ملتقى معلمي ومعلمات المواد الأخرى ـ المملكة العربية السعودية</textarea
+
+        >
+      </div>
+      <div class="form-group">
+        <label for="logoInput">شعار الترويسة:</label>
+        <input type="file" id="logoInput" accept="image/*" />
+        <div class="inline-tools" style="margin-top: 6px">
+          <button type="button" class="tiny-btn del" id="logoClearBtn">
+            حذف الشعار
+          </button>
+        </div>
+        <img id="logoPreview" class="preview-img" alt="معاينة الشعار" />
+        <label for="logoAltInput" style="margin-top: 8px; display: block"
+          >نص بديل للشعار (Alt):</label
+        >
+        <input
+          class="form-control"
+          id="logoAltInput"
+          type="text"
+          placeholder="مثال: شعار المدرسة"
+        />
+      </div>
+      <div class="form-group" style="display: flex; gap: 8px; flex-wrap: wrap">
+        <button class="nav-btn" onclick="saveConfig()">حفظ التغييرات</button>
+        <button class="nav-btn" onclick="toggleConfigPanel()">إلغاء</button>
+      </div>
+    </div>
+    <!-- تذييل المعلم (ديناميكي من لوحة التحكم) -->
+    <footer id="teacherFooter"></footer>
+
+    <!-- التذييل العام الثابت -->
+    <footer id="quizFooter">
+      <a
+        href="https://t.me/Interact2030"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="footer-link-wrap"
+      >
+        برمجة و تصميم/ ملتقى التعليم التفاعلي بملتقى معلمي ومعلمات الرياضيات ـ
+        المملكة العربية السعودية
+      </a>
+    </footer>
+
+    <script>
+      // ======== الحالة العامة ========
+      const state = {
+        questions: [],
+        currentQuestion: 0,
+        score: 0,
+        timeLeft: 30,
+        questionTime: 30,
+        timerId: null,
+        isPaused: false,
+        answeredQuestions: [],
+        lastWrong: [],
+        numeralType: "arabic",
+        shuffledMaps: [],
+        optionsLayout: "2x2",
+      };
+
+      // ======== Bootstrap ثابت/افتراضي آمن ========
+      const STORAGE_KEY =
+        "quiz_teacher_lite_no_math_ar_v2_external_4_s_mp3_del";
+
+      // إن لم يكن معرّفاً من قبل، نضع قيماً افتراضية آمنة
+      window.quizConfig = window.quizConfig || {
+        title: "الاختبار التفاعلي",
+        instructions: "اختر الإجابة الصحيحة لكل سؤال",
+      };
+      // بعد تعريف window.quizConfig = window.quizConfig || {...}
+      quizConfig.logo = quizConfig.logo || null; // Data URL للّوگو
+      quizConfig.logoAlt = quizConfig.logoAlt || ""; // نص بديل
+
+      // إضافة إعدادات الشعار
+
+      // ==== توافق أسماء الدوال (Shim) ====
+      // بعض الأجزاء تنادي updateTimer() بينما الدالة الفعلية اسمها updateTimerDisplay()
+      // هذا الجسر يجعل النداءات القديمة تعمل بدون أخطاء.
+      function updateTimer() {
+        if (typeof updateTimerDisplay === "function") {
+          updateTimerDisplay();
+          return;
+        }
+        // احتياطي لو ما فيه updateTimerDisplay
+        const el = document.getElementById("timer");
+        if (el) {
+          const n =
+            window.state && Number.isFinite(state.timeLeft)
+              ? state.timeLeft
+              : 0;
+          const fmt =
+            typeof formatNumber === "function"
+              ? formatNumber
+              : (x) => String(x);
+          el.textContent = "Time left: " + fmt(n) + " seconds";
+        }
+      }
+      // =========================
+
+      function formatNumber(n) {
+        const num = Number.isFinite(n) ? n : 0;
+        try {
+          return new Intl.NumberFormat(
+            state.numeralType === "eastern" ? "ar-EG" : "en-US"
+          ).format(num);
+        } catch {
+          return String(num);
+        }
+      }
+
+      // === تحصين السؤال الحالي وخياراته ===
+      function ensureArrayOptions(q) {
+        if (!Array.isArray(q.options)) q.options = [];
+        for (let i = 0; i < 4; i++) {
+          if (!q.options[i]) q.options[i] = { text: "", image: null };
+        }
+      }
+
+      function getCurrentQuestionOrCreate() {
+        if (!Array.isArray(state.questions)) state.questions = [];
+
+        // لو لا يوجد سؤال حالي صالح — ننشئ سؤالًا افتراضيًا آمنًا
+        if (
+          typeof state.currentQuestion !== "number" ||
+          state.currentQuestion < 0 ||
+          state.currentQuestion >= state.questions.length
+        ) {
+          state.questions.push({
+            reading: { text: "", image: null, audio: null },
+            question: { text: "", image: null },
+            options: [
+              { text: "", image: null },
+              { text: "", image: null },
+              { text: "", image: null },
+              { text: "", image: null },
+            ],
+            correct: 0,
+          });
+          state.currentQuestion = state.questions.length - 1;
+        }
+
+        // ✅ لا تستدعِ الدالة نفسها هنا — فقط ارجع السؤال الحالي
+        const q = state.questions[state.currentQuestion];
+
+        if (!q.question) q.question = { text: "", image: null };
+        if (!q.reading) q.reading = { text: "", image: null, audio: null };
+        ensureArrayOptions(q);
+        return q;
+      }
+
+      // السماح بالصوت ضمن التعقيم
+      function sanitizeHTML(html) {
+        if (!window.DOMPurify) return html || "";
+        return DOMPurify.sanitize(html || "", {
+          ADD_TAGS: [
+            "a",
+            "u",
+            "mark",
+            "blockquote",
+            "hr",
+            "pre",
+            "code",
+            "h1",
+            "h2",
+            "h3",
+            "h4",
+            "h5",
+            "h6",
+            "ul",
+            "ol",
+            "li",
+            "img",
+            "table",
+            "thead",
+            "tbody",
+            "tr",
+            "td",
+            "th",
+            "p",
+            "span",
+            "div",
+            "br",
+            "sub",
+            "sup",
+            "strong",
+            "em",
+            "audio",
+            "source",
+          ],
+          ALLOWED_ATTR: [
+            "src",
+            "alt",
+            "style",
+            "class",
+            "rowspan",
+            "colspan",
+            "href",
+            "target",
+            "rel",
+            "dir",
+            "width",
+            "height",
+            "controls",
+            "preload",
+            "type",
+          ],
+          ALLOW_DATA_ATTR: false,
+          FORBID_ATTR: ["onerror", "onclick"],
+        });
+      }
+
+      function plainToHTMLStrict(src) {
+        if (!src || typeof src !== "string") return "";
+        const ESC = (s) =>
+          s.replace(
+            /[&<>]/g,
+            (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[m])
+          );
+        const lines = src.split(/\r?\n/);
+        const out = [];
+        for (let raw of lines) {
+          let s = raw.trim();
+          if (!s) {
+            out.push("<p>&nbsp;</p>");
+            continue;
+          }
+          if (/^\/\/\/+$/.test(s)) {
+            out.push("<hr>");
+            continue;
+          }
+          s = ESC(s).replace(/(?:\s*\/\/\s*)+/g, "<br>");
+          const m = s.match(
+            /^(\*+|[\-\u2212\u2013\u2014]|[\(\[]?[0-9٠-٩]+[\)\.\-:]|[IVXLC]+[\)\.\:])\s+(.*)$/i
+          );
+          if (m) s = `<span class="lead-in">${m[1]}</span> ${m[2]}`;
+          out.push(`<p>${s}</p>`);
+        }
+        if (!out.length) out.push("<p>&nbsp;</p>");
+        return out.join("");
+      }
+
+      const EASTERN = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+      function convertNumeralsInText(text) {
+        if (!text || typeof text !== "string") return text;
+        return state.numeralType === "eastern"
+          ? text.replace(/\d/g, (d) => EASTERN[d])
+          : text.replace(/[٠-٩]/g, (d) => EASTERN.indexOf(d));
+      }
+
+      function formatQuizContent(html) {
+        if (!html || typeof html !== "string") return "";
+        const looksHTML = /<\/?[a-z][\s\S]*>/i.test(html);
+        const rendered = looksHTML ? html : plainToHTMLStrict(html);
+        const tempDiv = document.createElement("div");
+        tempDiv.innerHTML = rendered;
+        (function walk(node) {
+          if (node.nodeType === Node.TEXT_NODE) {
+            node.nodeValue = convertNumeralsInText(node.nodeValue);
+          } else if (node.nodeType === Node.ELEMENT_NODE) {
+            for (let i = 0; i < node.childNodes.length; i++)
+              walk(node.childNodes[i]);
+          }
+        })(tempDiv);
+        return sanitizeHTML(tempDiv.innerHTML);
+      }
+
+      function formatHeader(input) {
+        if (!input || typeof input !== "string") return "";
+        const looksHTML = /<\/?[a-z][\s\S]*>/i.test(input);
+        if (looksHTML) return sanitizeHTML(input);
+        let s = input.replace(/(?:\s*\/\/\s*)+/g, "<br>");
+        return sanitizeHTML(s);
+      }
+
+      function formatSubheader(input) {
+        if (!input || typeof input !== "string") return "";
+        const looksHTML = /<\/?[a-z][\s\S]*>/i.test(input);
+        if (looksHTML) return sanitizeHTML(input);
+        const out = input
+          .split(/\r?\n/)
+          .map((line) =>
+            /^\/\/\/+$/.test(line.trim())
+              ? "<hr>"
+              : line.replace(/(?:\s*\/\/\s*)+/g, "<br>")
+          )
+          .join("<br>");
+        return sanitizeHTML(out);
+      }
+
+      function applyNumeralTypeToPage() {
+        const SKIP = new Set(["SCRIPT", "STYLE", "TEXTAREA", "INPUT"]);
+        function walk(node) {
+          if (node.nodeType === Node.TEXT_NODE)
+            node.nodeValue = convertNumeralsInText(node.nodeValue);
+          else if (
+            node.nodeType === Node.ELEMENT_NODE &&
+            !SKIP.has(node.tagName)
+          ) {
+            for (let i = 0; i < node.childNodes.length; i++)
+              walk(node.childNodes[i]);
+          }
+        }
+        const targets = [
+          document.body,
+          document.getElementById("readingText"),
+          document.getElementById("question"),
+          document.getElementById("options"),
+          document.getElementById("scoreBoard"),
+          document.getElementById("quizTitle"),
+          document.getElementById("instructions"),
+          document.getElementById("quizFooter"),
+          document.getElementById("teacherFooter"), // ⬅️ أضِف هذا
+        ];
+        targets.forEach((el) => {
+          if (el) walk(el);
+        });
+        const fs = document.getElementById("finalScore");
+        const tq = document.getElementById("totalQuestions");
+        if (fs) fs.textContent = convertNumeralsInText(fs.textContent);
+        if (tq) tq.textContent = convertNumeralsInText(tq.textContent);
+      }
+
+      function persist() {
+        try {
+          const payload = {
+            currentQuestion: state.currentQuestion,
+            score: state.score,
+            timeLeft: state.timeLeft,
+            questionTime: state.questionTime,
+            answeredQuestions: state.answeredQuestions,
+            lastWrong: state.lastWrong,
+            numeralType: state.numeralType,
+            shuffledMaps: state.shuffledMaps,
+            questions: state.questions,
+            optionsLayout: state.optionsLayout,
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch {}
+      }
+
+      function restore() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const p = JSON.parse(raw);
+          [
+            "currentQuestion",
+            "score",
+            "timeLeft",
+            "questionTime",
+            "numeralType",
+            "optionsLayout",
+          ].forEach((k) => {
+            if (p[k] !== undefined) state[k] = p[k];
+          });
+          if (Array.isArray(p.answeredQuestions))
+            state.answeredQuestions = p.answeredQuestions;
+          if (Array.isArray(p.lastWrong)) state.lastWrong = p.lastWrong;
+          if (Array.isArray(p.shuffledMaps))
+            state.shuffledMaps = p.shuffledMaps;
+          if (Array.isArray(p.questions) && p.questions.length)
+            state.questions = p.questions;
+        } catch {}
+      }
+
+      function shuffleOptionsOnce(qIndex) {
+        if (state.shuffledMaps[qIndex]) return state.shuffledMaps[qIndex];
+        const q = state.questions[qIndex];
+        const map = (q.options || []).map((_, i) => i);
+        for (let i = map.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [map[i], map[j]] = [map[j], map[i]];
+        }
+        state.shuffledMaps[qIndex] = map;
+        return map;
+      }
+
+      function startTimer() {
+        clearInterval(state.timerId);
+
+        // لا تشغّل المؤقت إذا ما فيه أسئلة
+        if (!Array.isArray(state.questions) || state.questions.length === 0) {
+          state.timeLeft = 0;
+          document.getElementById(
+            "timer"
+          ).textContent = `الوقت المتبقي: ${formatNumber(0)} ثانية`;
+          return;
+        }
+
+        const endAt = Date.now() + state.timeLeft * 1000;
+        state.timerId = setInterval(() => {
+          if (state.isPaused) return;
+          const remain = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+          if (remain !== state.timeLeft) {
+            state.timeLeft = remain;
+            document.getElementById(
+              "timer"
+            ).textContent = `الوقت المتبقي: ${formatNumber(
+              state.timeLeft
+            )} ثانية`;
+          }
+          if (remain <= 0) {
+            clearInterval(state.timerId);
+            nextQuestion();
+          }
+        }, 200);
+      }
+
+      function updateTimerDisplay() {
+        document.getElementById(
+          "timer"
+        ).textContent = `الوقت المتبقي: ${formatNumber(state.timeLeft)} ثانية`;
+      }
+
+      function updateQuestionCounter() {
+        const total = state.questions.length;
+        const current = total > 0 ? state.currentQuestion + 1 : 0;
+        document.getElementById(
+          "questionCounter"
+        ).textContent = `السؤال ${formatNumber(current)} من ${formatNumber(
+          total
+        )}`;
+      }
+
+      function updateScoreCounter() {
+        const total = state.questions.length;
+        document.getElementById(
+          "scoreCounter"
+        ).textContent = `النتيجة: ${formatNumber(
+          state.score
+        )} من ${formatNumber(total)}`;
+      }
+
+      function init(skipRestore = false) {
+        if (!skipRestore) restore();
+        document
+          .querySelectorAll("#numeralType")
+          .forEach((s) => (s.value = state.numeralType));
+        document.getElementById("questionTime").value = state.questionTime;
+        document.getElementById("quizTitle").innerHTML = formatHeader(
+          quizConfig.title
+        );
+        document.getElementById("instructions").innerHTML = formatSubheader(
+          quizConfig.instructions
+        );
+
+        const logoEl = document.getElementById("quizLogo");
+        if (logoEl) {
+          logoEl.src = quizConfig.logo || "";
+          logoEl.alt = quizConfig.logoAlt || "شعار";
+          logoEl.style.display = quizConfig.logo ? "block" : "none";
+        }
+
+        if (state.questions.length === 0) {
+          // لا مؤقّت ولا عدّ حتى تُحمَّل أسئلة
+          clearInterval(state.timerId);
+          state.isPaused = false;
+          state.timeLeft = 0;
+
+          const reading = document.getElementById("readingText");
+          if (reading) reading.style.display = "none";
+          const qEl = document.getElementById("question");
+          if (qEl) qEl.innerHTML = "";
+          const opts = document.getElementById("options");
+          if (opts) opts.innerHTML = "";
+          const prog = document.getElementById("progress");
+          if (prog) prog.style.width = "0%";
+
+          // عدّادات 0/0 وزمن 0 ثانية
+          updateQuestionCounter();
+          updateTimerDisplay();
+          updateScoreCounter();
+          return;
+        }
+
+        if (
+          !Array.isArray(state.answeredQuestions) ||
+          state.answeredQuestions.length !== state.questions.length
+        ) {
+          state.answeredQuestions = new Array(state.questions.length).fill(
+            null
+          );
+          state.lastWrong = new Array(state.questions.length).fill(null);
+        }
+        showQuestion();
+      }
+
+      function canApplyChosenLayout(layout, optionCount) {
+        if (layout === "4x1")
+          return (
+            optionCount === 4 && window.matchMedia("(min-width: 769px)").matches
+          );
+        return false;
+      }
+      function applyLayoutSafely(optionCount) {
+        const el = document.getElementById("options");
+        if (!el) return;
+        if (canApplyChosenLayout(state.optionsLayout, optionCount))
+          el.dataset.layout = "4x1";
+        else delete el.dataset.layout;
+      }
+
+      function showQuestion() {
+        // أوقف المؤقّت دائمًا قبل أي عرض جديد
+        clearInterval(state.timerId);
+        state.timerId = null;
+        state.timeLeft = state.questionTime;
+
+        const readingTextElement = document.getElementById("readingText");
+        const questionElement = document.getElementById("question");
+        const optionsElement = document.getElementById("options");
+
+        // 🔒 حارس: لا توجد أسئلة ⇒ لا نذهب لشاشة النتيجة
+        if (!Array.isArray(state.questions) || state.questions.length === 0) {
+          // تنظيف واجهة العرض
+          if (readingTextElement) readingTextElement.style.display = "none";
+          if (questionElement) questionElement.innerHTML = "";
+          if (optionsElement) optionsElement.innerHTML = "";
+
+          const progressEl = document.getElementById("progress");
+          if (progressEl) progressEl.style.width = "0%";
+
+          // عدّادات (دعها تعتمد على دوال التحديث عندك لتراعي نوع الأرقام)
+          if (typeof updateQuestionCounter === "function")
+            updateQuestionCounter();
+          if (typeof updateScoreCounter === "function") updateScoreCounter();
+          if (typeof updateTimerDisplay === "function") updateTimerDisplay();
+
+          // إبقاء الصندوق ظاهرًا والنتيجة مخفية
+          const qb = document.querySelector(".quiz-box");
+          const sb = document.getElementById("scoreBoard");
+          const cb = document.getElementById("countersBox");
+          if (qb) qb.style.display = "block";
+          if (sb) sb.style.display = "none";
+          if (cb) cb.style.display = "flex";
+
+          // تعطيل أزرار التنقّل
+          const prev = document.getElementById("prevBtn");
+          const next = document.getElementById("nextBtn");
+          if (prev) prev.disabled = true;
+          if (next) next.disabled = true;
+
+          // إعادة زر الإيقاف المؤقّت لوضعه الطبيعي
+          const pause = document.getElementById("pauseBtn");
+          if (pause) {
+            pause.textContent = "إيقاف مؤقت";
+            pause.style.background = "#ffc107";
+            pause.style.color = "#000";
+          }
+
+          state.isPaused = false;
+          return; // مهم: لا نكمل ولا نستدعي showResult()
+        }
+
+        // إن كان المؤشر خارج النطاق (مثلاً بعد حذف سؤال)، اعرض النتيجة
+        if (state.currentQuestion >= state.questions.length) {
+          showResult();
+          return;
+        }
+
+        const q = getCurrentQuestionOrCreate();
+        if (
+          !Array.isArray(q.options) ||
+          q.options.length === 0 ||
+          typeof q.correct !== "number" ||
+          q.correct < 0 ||
+          q.correct >= q.options.length
+        ) {
+          q.correct = 0;
+        }
+
+        // ====== استخراج وإظهار النص/الصورة/الصوت للنص القرائي ======
+        readingTextElement.innerHTML = "";
+        let readingTextContent = "",
+          readingImageSrc = null,
+          readingAudioSrc = null;
+
+        if (q.reading) {
+          readingTextContent = q.reading.text || "";
+          readingImageSrc = q.reading.image || null;
+          readingAudioSrc = q.reading.audio || null;
+        } else if (q.readingText) {
+          readingTextContent =
+            typeof q.readingText === "string"
+              ? q.readingText
+              : q.readingText.text || "";
+          readingImageSrc =
+            typeof q.readingText === "object"
+              ? q.readingText.image || null
+              : null;
+          readingAudioSrc =
+            typeof q.readingText === "object"
+              ? q.readingText.audio || null
+              : null;
+        } else if (q.paragraph) {
+          readingTextContent = q.paragraph;
+          readingImageSrc = q.paragraphImage || null;
+          readingAudioSrc = q.paragraphAudio || null;
+        }
+
+        if (readingTextContent || readingImageSrc || readingAudioSrc) {
+          readingTextElement.style.display = "block";
+          if (readingTextContent) {
+            const d = document.createElement("div");
+            d.className = "reading-text-content";
+            d.innerHTML = formatQuizContent(readingTextContent);
+            readingTextElement.appendChild(d);
+          }
+          if (readingAudioSrc) {
+            const aud = document.createElement("audio");
+            aud.controls = true;
+            aud.preload = "none";
+            aud.src = readingAudioSrc;
+            aud.style.width = "100%";
+            aud.style.margin = "8px 0";
+            readingTextElement.appendChild(aud);
+          }
+          if (readingImageSrc) {
+            const img = document.createElement("img");
+            img.src = readingImageSrc;
+            img.className = "reading-text-image";
+            img.loading = "lazy";
+            img.decoding = "async";
+            img.alt = "Reading image";
+            readingTextElement.appendChild(img);
+          }
+        } else {
+          readingTextElement.style.display = "none";
+        }
+
+        // ====== السؤال ======
+        questionElement.innerHTML = "";
+        const questionContent = document.createElement("div");
+        questionContent.className = "question-content";
+        if (q.question?.text) {
+          const d = document.createElement("div");
+          d.className = "question-text";
+          d.innerHTML = formatQuizContent(q.question.text);
+          questionContent.appendChild(d);
+        }
+        if (q.question?.image) {
+          const i = document.createElement("img");
+          i.src = q.question.image;
+          i.className = "question-image";
+          i.loading = "lazy";
+          i.decoding = "async";
+          i.alt = "Question image";
+          questionContent.appendChild(i);
+        }
+        questionElement.appendChild(questionContent);
+
+        // ====== الخيارات ======
+        optionsElement.innerHTML = "";
+        optionsElement.setAttribute("role", "radiogroup");
+        if (!q.options || q.options.length === 0) return;
+
+        const map = shuffleOptionsOnce(state.currentQuestion);
+        const valid = [];
+        map.forEach((origIdx) => {
+          const opt = q.options[origIdx];
+          if (!opt || (!opt.text && !opt.image)) return;
+
+          const wrap = document.createElement("div");
+          wrap.className = "option";
+          wrap.setAttribute("role", "radio");
+          wrap.setAttribute("tabindex", "0");
+          wrap.setAttribute("aria-checked", "false");
+
+          const content = document.createElement("div");
+          content.className = "option-content";
+
+          if (opt.image) {
+            const img = document.createElement("img");
+            img.src = opt.image;
+            img.className = "option-image";
+            img.loading = "lazy";
+            img.decoding = "async";
+            img.alt = "Option image";
+            content.appendChild(img);
+          }
+          if (opt.text) {
+            const span = document.createElement("span");
+            span.className = "option-text";
+            span.innerHTML = formatQuizContent(opt.text);
+            content.appendChild(span);
+          }
+
+          wrap.appendChild(content);
+
+          if (state.answeredQuestions[state.currentQuestion] !== null) {
+            wrap.setAttribute("aria-disabled", "true");
+            if (origIdx === q.correct) wrap.classList.add("correct");
+            if (
+              state.answeredQuestions[state.currentQuestion] === false &&
+              state.lastWrong[state.currentQuestion] === origIdx
+            ) {
+              wrap.classList.add("wrong");
+            }
+            const selectedIdx =
+              state.answeredQuestions[state.currentQuestion] === true
+                ? q.correct
+                : state.lastWrong[state.currentQuestion];
+            wrap.setAttribute("aria-checked", String(origIdx === selectedIdx));
+          } else {
+            wrap.onclick = () => checkAnswer(origIdx);
+            wrap.onkeydown = (e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                checkAnswer(origIdx);
+                return;
+              }
+              if (
+                ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"].includes(
+                  e.key
+                )
+              ) {
+                const items = Array.from(
+                  document.querySelectorAll("#options .option")
+                );
+                const idx = items.indexOf(wrap);
+                let next =
+                  idx +
+                  (e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1);
+                if (next < 0) next = items.length - 1;
+                if (next >= items.length) next = 0;
+                const el = items[next];
+                if (el) el.focus();
+              }
+            };
+          }
+
+          valid.push(wrap);
+          applyLayoutSafely(valid.length);
+        });
+
+        optionsElement.classList.remove(
+          "options-row",
+          "options-two",
+          "options-three"
+        );
+        if (valid.length <= 3) {
+          optionsElement.classList.add("options-row");
+          if (valid.length === 2) optionsElement.classList.add("options-two");
+          else if (valid.length === 3)
+            optionsElement.classList.add("options-three");
+        }
+        valid.forEach((v) => optionsElement.appendChild(v));
+
+        const progressEl = document.getElementById("progress");
+        if (progressEl) {
+          const total = Array.isArray(state.questions)
+            ? state.questions.length
+            : 0;
+          const pct = total > 0 ? (state.currentQuestion / total) * 100 : 0;
+          progressEl.style.width = pct + "%";
+        }
+
+        document.getElementById("prevBtn").disabled =
+          state.currentQuestion === 0;
+        document.getElementById("nextBtn").disabled = false;
+
+        // تحديث العدّادات وتشغيل المؤقّت
+        updateQuestionCounter();
+        updateScoreCounter();
+        updateTimerDisplay();
+        startTimer();
+        persist();
+      }
+
+      function checkAnswer(selectedIndex) {
+        if (state.answeredQuestions[state.currentQuestion] !== null) return;
+        const q = getCurrentQuestionOrCreate();
+        document.querySelectorAll(".option").forEach((o) => {
+          o.setAttribute("aria-disabled", "true");
+        });
+        const correctIndex = q.correct;
+        if (selectedIndex === correctIndex) {
+          state.score++;
+          state.answeredQuestions[state.currentQuestion] = true;
+        } else {
+          state.answeredQuestions[state.currentQuestion] = false;
+          state.lastWrong[state.currentQuestion] = selectedIndex;
+        }
+        const map = state.shuffledMaps[state.currentQuestion] || [];
+        document.querySelectorAll(".option").forEach((el, i) => {
+          const origIdx = map[i];
+          if (origIdx === correctIndex) el.classList.add("correct");
+          if (
+            state.answeredQuestions[state.currentQuestion] === false &&
+            origIdx === state.lastWrong[state.currentQuestion]
+          )
+            el.classList.add("wrong");
+          el.setAttribute("aria-checked", String(origIdx === selectedIndex));
+        });
+        updateScoreCounter();
+        persist();
+        if (state.currentQuestion < state.questions.length - 1)
+          setTimeout(nextQuestion, 1000);
+        else setTimeout(showResult, 1000);
+      }
+
+      function nextQuestion() {
+        if (!state.questions.length) return; // لا تتحرك بدون أسئلة
+        if (state.currentQuestion >= state.questions.length - 1) {
+          showResult();
+          return;
+        }
+        state.currentQuestion++;
+        showQuestion();
+      }
+
+      function previousQuestion() {
+        if (!state.questions.length) return; // لا تتحرك بدون أسئلة
+        if (state.currentQuestion > 0) {
+          state.currentQuestion--;
+          showQuestion();
+        }
+      }
+
+      function showResult() {
+        clearInterval(state.timerId);
+        document.querySelector(".quiz-box").style.display = "none";
+        document.getElementById("scoreBoard").style.display = "block";
+        document.getElementById("teacherButtons").style.display = "none";
+        document.getElementById("readingText").style.display = "none";
+        document.getElementById("countersBox").style.display = "none";
+        document.getElementById("finalScore").textContent = formatNumber(
+          state.score
+        );
+        document.getElementById("totalQuestions").textContent = formatNumber(
+          state.questions.length
+        );
+        applyNumeralTypeToPage();
+        persist();
+      }
+
+      function restartQuiz() {
+        state.currentQuestion = 0;
+        state.score = 0;
+        state.timeLeft = state.questionTime;
+        state.answeredQuestions = new Array(state.questions.length).fill(null);
+        state.lastWrong = new Array(state.questions.length).fill(null);
+        document.querySelector(".quiz-box").style.display = "block";
+        document.getElementById("scoreBoard").style.display = "none";
+        document.getElementById("teacherButtons").style.display = "flex";
+        document.getElementById("countersBox").style.display = "flex";
+        const progress = document.getElementById("progress");
+        if (progress) progress.style.width = "0%";
+        document.querySelectorAll(".option").forEach((o) => {
+          o.classList.remove("correct", "wrong");
+          o.removeAttribute("aria-disabled");
+        });
+        showQuestion();
+      }
+
+      window.togglePause = function () {
+        // لا شيء إذا ما فيه أسئلة
+        if (!Array.isArray(state.questions) || state.questions.length === 0)
+          return;
+        const b = document.getElementById("pauseBtn");
+
+        if (!state.isPaused) {
+          state.isPaused = true;
+          clearInterval(state.timerId);
+          if (b) {
+            b.textContent = "استئناف";
+            b.style.background = "#28a745";
+            b.style.color = "#fff";
+          }
+          return;
+        }
+
+        state.isPaused = false;
+        if (b) {
+          b.textContent = "إيقاف مؤقت";
+          b.style.background = "#ffc107";
+          b.style.color = "#000";
+        }
+        startTimer();
+      };
+
+      function toggleSettingsPanel() {
+        const p = document.getElementById("settingsPanel");
+        p.style.display = p.style.display === "block" ? "none" : "block";
+        persist();
+      }
+
+      function toggleConfigPanel() {
+        const p = document.getElementById("configPanel");
+        if (p.style.display === "block") {
+          p.style.display = "none";
+        } else {
+          p.style.display = "block";
+          document.getElementById("titleInput").value = quizConfig.title;
+          document.getElementById("instructionsInput").value =
+            quizConfig.instructions;
+          const tf = document.getElementById("teacherFooter");
+          document.getElementById("footerInput").value =
+            (tf && tf.textContent.trim()) ||
+            document.getElementById("quizFooter").textContent;
+        }
+      }
+
+      function saveConfig() {
+        const newTitle = document.getElementById("titleInput").value?.trim();
+        const newInstructions = document
+          .getElementById("instructionsInput")
+          .value?.trim();
+        const newFooter = document.getElementById("footerInput").value?.trim();
+        if (newTitle) {
+          quizConfig.title = newTitle;
+          document.getElementById("quizTitle").innerHTML =
+            formatHeader(newTitle);
+        }
+        if (newInstructions) {
+          quizConfig.instructions = newInstructions;
+          document.getElementById("instructions").innerHTML =
+            formatSubheader(newInstructions);
+        }
+        if (newFooter) {
+          document.getElementById("teacherFooter").innerHTML =
+            sanitizeHTML(newFooter);
+        }
+        toggleConfigPanel();
+        persist();
+      }
+
+      function changeNumeralType() {
+        // اقرأ من القائمة المرئية (لأن عندنا أكثر من #numeralType مكرر)
+        const selects = Array.from(document.querySelectorAll("#numeralType"));
+        const visible =
+          selects.find((s) => s && s.offsetParent !== null) || selects[0];
+        if (visible) state.numeralType = visible.value || state.numeralType;
+
+        // حدّث العدادات فورًا
+        updateQuestionCounter();
+        updateScoreCounter();
+        updateTimerDisplay();
+
+        // طبّق التحويل على بقية النصوص الظاهرة
+        applyNumeralTypeToPage();
+
+        // وحفّظ الاختيار
+        persist();
+
+        // خَلّ كل القوائم المكررة متزامنة مع القيمة المختارة
+        selects.forEach((s) => {
+          if (s && s.value !== state.numeralType) s.value = state.numeralType;
+        });
+      }
+
+      function changeQuestionTime() {
+        const v = parseInt(document.getElementById("questionTime").value, 10);
+        if (v >= 5 && v <= 180) {
+          state.questionTime = v;
+          state.timeLeft = v;
+          updateTimerDisplay();
+          persist();
+        }
+      }
+
+      function changeOptionsLayout() {
+        const sel = document.getElementById("optionsLayout");
+        const val = (sel && sel.value) || "2x2";
+        state.optionsLayout = val === "4x1" ? "4x1" : "2x2";
+        persist();
+        showQuestion();
+      }
+
+      function cleanEasternNumerals() {
+        if (!Array.isArray(state.questions)) return;
+        function eastToLatin(t) {
+          return (t || "")
+            .toString()
+            .replace(/[٠-٩]/g, (d) => EASTERN.indexOf(d));
+        }
+        state.questions.forEach((q) => {
+          if (q.reading?.text) q.reading.text = eastToLatin(q.reading.text);
+          if (
+            q.readingText &&
+            typeof q.readingText === "object" &&
+            q.readingText.text
+          )
+            q.readingText.text = eastToLatin(q.readingText.text);
+          if (typeof q.readingText === "string")
+            q.readingText = eastToLatin(q.readingText);
+          if (q.paragraph) q.paragraph = eastToLatin(q.paragraph);
+          if (q.question?.text) q.question.text = eastToLatin(q.question.text);
+          if (Array.isArray(q.options))
+            q.options.forEach((o) => {
+              if (o?.text) o.text = eastToLatin(o.text);
+            });
+        });
+        alert("تم تحويل الأرقام الشرقية في الأسئلة بنجاح!");
+        showQuestion();
+        persist();
+      }
+
+      function loadQuestionsFromFile() {
+        const input = document.createElement("input");
+        input.type = "file";
+        input.accept = ".json";
+        input.onchange = (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (evt) => {
+            try {
+              const data = JSON.parse(evt.target.result);
+              if (!Array.isArray(data)) throw new Error("Invalid format");
+              localStorage.removeItem(STORAGE_KEY);
+              state.questions = JSON.parse(JSON.stringify(data));
+              state.currentQuestion = 0;
+              state.score = 0;
+              state.timeLeft = state.questionTime;
+              state.shuffledMaps = [];
+              state.questions.forEach((qq) => {
+                if (!Array.isArray(qq.options)) qq.options = [];
+                if (
+                  typeof qq.correct !== "number" ||
+                  qq.correct < 0 ||
+                  qq.correct >= qq.options.length
+                )
+                  qq.correct = 0;
+              });
+              state.answeredQuestions = new Array(state.questions.length).fill(
+                null
+              );
+              state.lastWrong = new Array(state.questions.length).fill(null);
+              init(true);
+              persist();
+            } catch (err) {
+              alert("تعذر قراءة ملف الأسئلة. تأكد من صحة الصيغة.");
+              console.error(err);
+            }
+          };
+          reader.readAsText(file);
+        };
+        input.click();
+      }
+
+      function saveQuestionsToFile() {
+        if (!Array.isArray(state.questions) || state.questions.length === 0) {
+          alert("لا توجد أسئلة للحفظ!");
+          return;
+        }
+        const dataStr = JSON.stringify(state.questions, null, 2);
+        const blob = new Blob([dataStr], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "quiz_questions.json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 100);
+      }
+
+      // ======== Edit Mode ========
+      function toggleEditMode() {
+        const editPanel = document.getElementById("editPanel");
+        const quizBox = document.querySelector(".quiz-box");
+        const countersBox = document.getElementById("countersBox");
+        const readingText = document.getElementById("readingText");
+
+        if (!Array.isArray(state.questions) || state.questions.length === 0) {
+          const newQ = {
+            reading: { text: "", image: null, audio: null },
+            question: { text: "", image: null },
+            options: [
+              { text: "", image: null },
+              { text: "", image: null },
+              { text: "", image: null },
+              { text: "", image: null },
+            ],
+            correct: 0,
+          };
+          state.questions.push(newQ);
+          state.currentQuestion = 0;
+          state.answeredQuestions = [null];
+          state.lastWrong = [null];
+          state.shuffledMaps = [];
+        }
+
+        if (editPanel.style.display === "block") {
+          editPanel.style.display = "none";
+          quizBox.style.display = "block";
+          countersBox.style.display = "flex";
+          const q = getCurrentQuestionOrCreate();
+          const hasReading = q && (q.reading || q.readingText || q.paragraph);
+          readingText.style.display = hasReading ? "block" : "none";
+          startTimer();
+          return;
+        }
+
+        clearInterval(state.timerId);
+        editPanel.style.display = "block";
+        quizBox.style.display = "none";
+        countersBox.style.display = "none";
+        readingText.style.display = "none";
+
+        populateEditForm();
+        attachEditPanelEvents(); // ← أضِف هذا السطر بعد التعبئة
+      }
+
+      function populateEditForm() {
+        const q = getCurrentQuestionOrCreate();
+        if (!q) return;
+
+        let readingText = "";
+        let readingImage = null;
+        let readingAudio = null;
+
+        if (q.reading) {
+          readingText = q.reading.text || "";
+          readingImage = q.reading.image || null;
+          readingAudio = q.reading.audio || null;
+        } else if (q.readingText) {
+          readingText =
+            typeof q.readingText === "string"
+              ? q.readingText
+              : q.readingText.text || "";
+          readingImage =
+            typeof q.readingText === "object"
+              ? q.readingText.image || null
+              : null;
+          readingAudio =
+            typeof q.readingText === "object"
+              ? q.readingText.audio || null
+              : null;
+        } else if (q.paragraph) {
+          readingText = q.paragraph || "";
+          readingImage = q.paragraphImage || null;
+          readingAudio = q.paragraphAudio || null;
+        }
+
+        document.getElementById("editReadingText").value = readingText || "";
+        const rPrev = document.getElementById("readingImagePreview");
+        rPrev.src = readingImage || "";
+        rPrev.style.display = readingImage ? "block" : "none";
+
+        const rInput = document.getElementById("editReadingImage");
+        if (rInput) rInput.value = "";
+
+        const aPrev = document.getElementById("readingAudioPreview");
+        aPrev.src = readingAudio || "";
+        aPrev.style.display = readingAudio ? "block" : "none";
+
+        const aInput = document.getElementById("editReadingAudio");
+        if (aInput) aInput.value = "";
+
+        document.getElementById("editQuestionText").value =
+          q.question && q.question.text ? q.question.text : "";
+        const qPrev = document.getElementById("questionImagePreview");
+        qPrev.src = q.question && q.question.image ? q.question.image : "";
+        qPrev.style.display = q.question && q.question.image ? "block" : "none";
+
+        const qInput = document.getElementById("editQuestionImage");
+        if (qInput) qInput.value = "";
+
+        for (let i = 0; i < 4; i++) {
+          const opt =
+            q.options && q.options[i]
+              ? q.options[i]
+              : { text: "", image: null };
+          const t = document.getElementById("editOption" + (i + 1));
+          const p = document.getElementById("optionImagePreview" + (i + 1));
+          const c = document.getElementById("correct" + (i + 1));
+          const iInput = document.getElementById("editOptionImage" + (i + 1));
+
+          if (t) t.value = opt.text || "";
+          if (p) {
+            p.src = opt.image || "";
+            p.style.display = opt.image ? "block" : "none";
+          }
+          if (c) c.checked = i === (q.correct || 0);
+          if (iInput) iInput.value = "";
+        }
+
+        // تعيين قيمة لأزرار الراديو
+        for (let i = 1; i <= 4; i++) {
+          const radio = document.getElementById("correct" + i);
+          if (radio) {
+            radio.value = i - 1;
+          }
+        }
+      }
+
+      // ======== أدوات الوسائط: رفع، لصق، حذف ========
+      function handleBinaryUpload(input, previewId, setter, isAudio = false) {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const data = e.target.result; // DataURL (base64)
+          const prevEl = document.getElementById(previewId);
+          if (prevEl) {
+            if (isAudio) {
+              prevEl.src = data;
+              prevEl.style.display = "block";
+              prevEl.load && prevEl.load();
+            } else {
+              prevEl.src = data;
+              prevEl.style.display = "block";
+            }
+          }
+          try {
+            setter(data);
+            persist();
+          } catch {}
+        };
+        reader.readAsDataURL(file);
+      }
+
+      async function pasteImageFromClipboard(previewId, setter) {
+        try {
+          if (!navigator.clipboard || !navigator.clipboard.read) {
+            alert(
+              "متصفحك لا يدعم لصق الصور مباشرة. يرجى تحديث المتصفح أو استخدام خيار رفع الملفات."
+            );
+            return;
+          }
+          const items = await navigator.clipboard.read();
+          for (const item of items) {
+            const type = item.types?.find((t) => t.startsWith("image/"));
+            if (!type) continue;
+            const blob = await item.getType(type);
+            const reader = new FileReader();
+            reader.onload = (e) => {
+              const base64 = e.target.result;
+              const prevEl = document.getElementById(previewId);
+              if (prevEl) {
+                prevEl.src = base64;
+                prevEl.style.display = "block";
+              }
+              try {
+                setter(base64);
+                persist();
+              } catch {}
+            };
+            reader.readAsDataURL(blob);
+            return;
+          }
+          alert("لا توجد صورة في الحافظة.");
+        } catch (err) {
+          console.error(err);
+          alert("حدث خطأ أثناء جلب الصورة من الحافظة. يرجى المحاولة مجددًا.");
+        }
+      }
+
+      function clearMedia(previewId, inputId, setter, isAudio = false) {
+        const prev = document.getElementById(previewId);
+        if (prev) {
+          if (isAudio) {
+            prev.removeAttribute("src");
+            prev.style.display = "none";
+            prev.load && prev.load();
+          } else {
+            prev.src = "";
+            prev.style.display = "none";
+          }
+        }
+        if (inputId) {
+          const inp = document.getElementById(inputId);
+          if (inp) inp.value = "";
+        }
+        try {
+          setter(null);
+          persist();
+        } catch {}
+      }
+
+      function attachEditPanelEvents() {
+        // أدوات مساعدة
+        function ensureOption(q, idx) {
+          if (!q.options) q.options = [];
+          if (!q.options[idx]) q.options[idx] = { text: "", image: null };
+        }
+        function setVisibleImg(id, data) {
+          const el = document.getElementById(id);
+          if (el) {
+            el.src = data || "";
+            el.style.display = data ? "block" : "none";
+          }
+        }
+        function setVisibleAudio(id, data) {
+          const el = document.getElementById(id);
+          if (el) {
+            if (data) {
+              el.src = data;
+              el.style.display = "block";
+              el.load && el.load();
+            } else {
+              el.removeAttribute("src");
+              el.style.display = "none";
+              el.load && el.load();
+            }
+          }
+        }
+
+        // دوال رفع/لصق/حذف عامة
+        function handleBinaryUpload(
+          inputEl,
+          previewId,
+          setter,
+          isAudio = false
+        ) {
+          const file = inputEl?.files?.[0];
+          if (!file) return;
+          const r = new FileReader();
+          r.onload = (e) => {
+            const data = e.target.result;
+            if (isAudio) setVisibleAudio(previewId, data);
+            else setVisibleImg(previewId, data);
+            try {
+              setter(data);
+              persist();
+            } catch {}
+          };
+          r.readAsDataURL(file);
+        }
+
+        async function pasteImageFromClipboard(previewId, setter) {
+          try {
+            if (!navigator.clipboard || !navigator.clipboard.read) {
+              alert(
+                "متصفحك لا يدعم لصق الصور مباشرة. يرجى تحديث المتصفح أو استخدام خيار رفع الملفات."
+              );
+              return;
+            }
+            const items = await navigator.clipboard.read();
+            for (const item of items) {
+              const type = item.types?.find((t) => t.startsWith("image/"));
+              if (!type) continue;
+              const blob = await item.getType(type);
+              const r = new FileReader();
+              r.onload = (e) => {
+                const base64 = e.target.result;
+                setVisibleImg(previewId, base64);
+                try {
+                  setter(base64);
+                  persist();
+                } catch {}
+              };
+              r.readAsDataURL(blob);
+              return;
+            }
+            alert("لا توجد صورة في الحافظة.");
+          } catch (err) {
+            console.error(err);
+            alert("حدث خطأ أثناء جلب الصورة من الحافظة. يرجى المحاولة مجددًا.");
+          }
+        }
+
+        function clearMedia(previewId, inputId, setter, isAudio = false) {
+          if (isAudio) setVisibleAudio(previewId, null);
+          else setVisibleImg(previewId, null);
+          if (inputId) {
+            const inp = document.getElementById(inputId);
+            if (inp) inp.value = "";
+          }
+          try {
+            setter(null);
+            persist();
+          } catch {}
+        }
+
+        // ========= النص القرائي (صورة + لصق + حذف) =========
+        const rImg = document.getElementById("editReadingImage");
+        if (rImg)
+          rImg.onchange = function () {
+            const q = getCurrentQuestionOrCreate();
+            handleBinaryUpload(this, "readingImagePreview", (base64) => {
+              if (q.reading) q.reading.image = base64;
+              else if (q.readingText && typeof q.readingText === "object")
+                q.readingText.image = base64;
+              else q.paragraphImage = base64;
+            });
+          };
+        const rImgPaste = document.getElementById("readingImagePasteBtn");
+        if (rImgPaste)
+          rImgPaste.onclick = () => {
+            const q = getCurrentQuestionOrCreate();
+            pasteImageFromClipboard("readingImagePreview", (base64) => {
+              if (q.reading) q.reading.image = base64;
+              else if (q.readingText && typeof q.readingText === "object")
+                q.readingText.image = base64;
+              else q.paragraphImage = base64;
+            });
+          };
+        const rImgClear = document.getElementById("readingImageClearBtn");
+        if (rImgClear)
+          rImgClear.onclick = () => {
+            const q = getCurrentQuestionOrCreate();
+            clearMedia("readingImagePreview", "editReadingImage", () => {
+              if (q.reading) q.reading.image = null;
+              else if (q.readingText && typeof q.readingText === "object")
+                q.readingText.image = null;
+              else q.paragraphImage = null;
+            });
+          };
+
+        // ========= السؤال (صورة + لصق + حذف) =========
+        const qImg = document.getElementById("editQuestionImage");
+        if (qImg)
+          qImg.onchange = function () {
+            const q = getCurrentQuestionOrCreate();
+            if (!q.question) q.question = { text: "", image: null };
+            handleBinaryUpload(this, "questionImagePreview", (base64) => {
+              q.question.image = base64;
+            });
+          };
+        const qPaste = document.getElementById("questionImagePasteBtn");
+        if (qPaste)
+          qPaste.onclick = () => {
+            const q = getCurrentQuestionOrCreate();
+            if (!q.question) q.question = { text: "", image: null };
+            pasteImageFromClipboard("questionImagePreview", (base64) => {
+              q.question.image = base64;
+            });
+          };
+        const qClear = document.getElementById("questionImageClearBtn");
+        if (qClear)
+          qClear.onclick = () => {
+            const q = getCurrentQuestionOrCreate();
+            if (!q.question) q.question = { text: "", image: null };
+            clearMedia("questionImagePreview", "editQuestionImage", () => {
+              q.question.image = null;
+            });
+          };
+
+        // ========= الخيارات (1..4) صورة + لصق + حذف =========
+        for (let i = 1; i <= 4; i++) {
+          const optImg = document.getElementById("editOptionImage" + i);
+          if (optImg)
+            optImg.onchange = (function (ii) {
+              return function () {
+                const q = getCurrentQuestionOrCreate();
+                ensureOption(q, ii - 1);
+                ensureArrayOptions(q);
+                handleBinaryUpload(
+                  this,
+                  "optionImagePreview" + ii,
+                  (base64) => {
+                    q.options[ii - 1].image = base64;
+                  }
+                );
+              };
+            })(i);
+
+          const optPaste = document.getElementById("optionImagePasteBtn" + i);
+          if (optPaste)
+            optPaste.onclick = (function (ii) {
+              return function () {
+                const q = getCurrentQuestionOrCreate();
+                ensureOption(q, ii - 1);
+                pasteImageFromClipboard("optionImagePreview" + ii, (base64) => {
+                  q.options[ii - 1].image = base64;
+                });
+              };
+            })(i);
+
+          const optClear = document.getElementById("optionImageClearBtn" + i);
+          if (optClear)
+            optClear.onclick = (function (ii) {
+              return function () {
+                const q = getCurrentQuestionOrCreate();
+                ensureOption(q, ii - 1);
+                clearMedia(
+                  "optionImagePreview" + ii,
+                  "editOptionImage" + ii,
+                  () => {
+                    q.options[ii - 1].image = null;
+                  }
+                );
+              };
+            })(i);
+
+          const corr = document.getElementById("correct" + i);
+          if (corr)
+            corr.onchange = (function (ii) {
+              return function () {
+                if (!this.checked) return;
+                for (let j = 1; j <= 4; j++) {
+                  const c = document.getElementById("correct" + j);
+                  if (c) c.checked = j === ii;
+                }
+                const q = getCurrentQuestionOrCreate();
+                q.correct = ii - 1;
+                persist();
+              };
+            })(i);
+        }
+
+        // تهيئة حقول الشعار عند فتح لوحة التحكم
+        function fillLogoFields() {
+          const prev = document.getElementById("logoPreview");
+          if (prev) {
+            prev.src = quizConfig.logo || "";
+            prev.style.display = quizConfig.logo ? "block" : "none";
+          }
+          const alt = document.getElementById("logoAltInput");
+          if (alt) alt.value = quizConfig.logoAlt || "";
+        }
+
+        // عند فتح/إغلاق لوحة التحكم — أضف استدعاء fillLogoFields()
+        const __origToggleConfigPanel = toggleConfigPanel;
+        toggleConfigPanel = function () {
+          __origToggleConfigPanel();
+          const p = document.getElementById("configPanel");
+          if (p && p.style.display === "block") {
+            fillLogoFields();
+          }
+        };
+
+        // وصل مدخلات الشعار بأدوات الرفع/الحذف
+        (function attachLogoInputs() {
+          const input = document.getElementById("logoInput");
+          const clearBtn = document.getElementById("logoClearBtn");
+
+          if (input) {
+            input.addEventListener("change", function () {
+              handleBinaryUpload(
+                this,
+                "logoPreview",
+                function (data) {
+                  quizConfig.logo = data; // خزّن DataURL
+                  const img = document.getElementById("quizLogo");
+                  if (img) {
+                    img.src = data || "";
+                    img.style.display = data ? "block" : "none";
+                  }
+                },
+                false // صورة وليست صوت
+              );
+            });
+          }
+          if (clearBtn) {
+            clearBtn.addEventListener("click", function () {
+              clearMedia("logoPreview", "logoInput", function () {
+                quizConfig.logo = null;
+              });
+              const img = document.getElementById("quizLogo");
+              if (img) {
+                img.removeAttribute("src");
+                img.style.display = "none";
+              }
+            });
+          }
+        })();
+
+        // اجعل حفظ الإعدادات يلتقط النص البديل أيضًا
+        const __origSaveConfig = saveConfig;
+        saveConfig = function () {
+          // التقط نص بديل قبل الحفظ
+          const alt =
+            document.getElementById("logoAltInput")?.value?.trim() || "";
+          quizConfig.logoAlt = alt;
+
+          __origSaveConfig();
+
+          // طبّق على الواجهة فورًا
+          const img = document.getElementById("quizLogo");
+          if (img) img.alt = quizConfig.logoAlt || "شعار";
+        };
+
+        // ========= الصوت (رفع + حذف) للنص القرائي =========
+        const rAudio = document.getElementById("editReadingAudio");
+        if (rAudio)
+          rAudio.onchange = function () {
+            const q = getCurrentQuestionOrCreate();
+            ensureArrayOptions(q);
+            handleBinaryUpload(
+              this,
+              "readingAudioPreview",
+              (base64) => {
+                if (q.reading) q.reading.audio = base64;
+                else if (q.readingText && typeof q.readingText === "object")
+                  q.readingText.audio = base64;
+                else q.paragraphAudio = base64;
+              },
+              true
+            );
+          };
+        const rAudioClear = document.getElementById("readingAudioClearBtn");
+        if (rAudioClear)
+          rAudioClear.onclick = () => {
+            const q = getCurrentQuestionOrCreate();
+            clearMedia(
+              "readingAudioPreview",
+              "editReadingAudio",
+              () => {
+                if (q.reading) q.reading.audio = null;
+                else if (q.readingText && typeof q.readingText === "object")
+                  q.readingText.audio = null;
+                else q.paragraphAudio = null;
+              },
+              true
+            );
+          };
+      }
+
+      function saveEdit() {
+        const q = state.questions[state.currentQuestion];
+        if (!q) return;
+
+        // نصوص الإدخال
+        const readingText = (
+          document.getElementById("editReadingText").value || ""
+        ).trim();
+        const questionText = (
+          document.getElementById("editQuestionText").value || ""
+        ).trim();
+
+        // تحديث/تهيئة هيكل السؤال
+        if (!q.question)
+          q.question = { text: "", image: q.question?.image ?? null };
+        q.question.text = questionText; // لا نشترط وجود نص؛ الصورة وحدها تكفي
+
+        // جمع نصوص الخيارات (الصورة تُحفظ مسبقًا في onChange)
+        if (!Array.isArray(q.options)) q.options = [];
+        const optTexts = [
+          (document.getElementById("editOption1").value || "").trim(),
+          (document.getElementById("editOption2").value || "").trim(),
+          (document.getElementById("editOption3").value || "").trim(),
+          (document.getElementById("editOption4").value || "").trim(),
+        ];
+        for (let i = 0; i < 4; i++) {
+          if (!q.options[i]) q.options[i] = { text: "", image: null };
+          q.options[i].text = optTexts[i] || "";
+        }
+
+        // تحقق: على الأقل خياران “صالحان” (نص أو صورة)
+        const filledIndices = q.options
+          .map((o, idx) => (o && (o.text?.trim() || o.image) ? idx : -1))
+          .filter((i) => i >= 0);
+
+        if (filledIndices.length < 2) {
+          alert("يجب إدخال خيارين على الأقل (نصًا أو صورة) قبل الحفظ.");
+          return;
+        }
+
+        // قراءة مؤشر الإجابة الصحيحة والتحقق أنها ضمن الخيارات المعبأة
+        const correctIndex = parseInt(
+          document.querySelector('input[name="correctOption"]:checked')?.value,
+          10
+        );
+        if (correctIndex == null || correctIndex < 0) {
+          alert("اختر الإجابة الصحيحة قبل الحفظ.");
+          return;
+        }
+        if (!filledIndices.includes(correctIndex)) {
+          alert("يجب أن تكون الإجابة الصحيحة ضمن الخيارات المعبأة.");
+          return;
+        }
+
+        // حفظ النص القرائي بنفس منطقك السابق
+        if (q.reading) {
+          q.reading.text = readingText;
+        } else if (q.readingText) {
+          if (typeof q.readingText === "string") q.readingText = readingText;
+          else q.readingText.text = readingText;
+        } else {
+          q.paragraph = readingText;
+        }
+
+        // تثبيت الصحيح
+        q.correct = correctIndex;
+
+        // حفظ الحالة واستدعاء دالة إضافة سؤال جديد مباشرة
+        persist();
+        addNewQuestion();
+      }
+      function cancelEdit() {
+        document.getElementById("editPanel").style.display = "none";
+        document.querySelector(".quiz-box").style.display = "block";
+        document.getElementById("countersBox").style.display = "flex";
+        const q = getCurrentQuestionOrCreate();
+        const hasReading =
+          q &&
+          (q.reading ||
+            q.readingText ||
+            q.paragraph ||
+            q.paragraphImage ||
+            q.paragraphAudio);
+        document.getElementById("readingText").style.display = hasReading
+          ? "block"
+          : "none";
+        startTimer();
+      }
+
+      function duplicateCurrentQuestion() {
+        const src = getCurrentQuestionOrCreate();
+        const clone = JSON.parse(JSON.stringify(src)); // يحافظ على Base64 للصوت/الصور
+        state.questions.splice(state.currentQuestion + 1, 0, clone);
+        state.currentQuestion = state.currentQuestion + 1;
+        // حافظ على مصفوفات التتبّع بنفس الطول
+        if (!Array.isArray(state.answeredQuestions))
+          state.answeredQuestions = [];
+        if (!Array.isArray(state.lastWrong)) state.lastWrong = [];
+        if (!Array.isArray(state.shuffledMaps)) state.shuffledMaps = [];
+        state.answeredQuestions.splice(state.currentQuestion, 0, null);
+        state.lastWrong.splice(state.currentQuestion, 0, null);
+        state.shuffledMaps.splice(state.currentQuestion, 0, null);
+        persist();
+
+        // لو كنا داخل المحرّر، أعد تعبئة النموذج مباشرةً
+        const editPanel = document.getElementById("editPanel");
+        if (editPanel && editPanel.style.display === "block")
+          populateEditForm();
+        else showQuestion();
+      }
+
+      function addNewQuestion() {
+        const newQ = {
+          reading: { text: "", image: null, audio: null },
+          question: { text: "", image: null },
+          options: [
+            { text: "", image: null },
+            { text: "", image: null },
+            { text: "", image: null },
+            { text: "", image: null },
+          ],
+          correct: 0,
+        };
+        state.questions.splice(state.currentQuestion + 1, 0, newQ);
+        state.currentQuestion++;
+
+        // تحديث مصفوفات التتبع
+        state.answeredQuestions.splice(state.currentQuestion, 0, null);
+        state.lastWrong.splice(state.currentQuestion, 0, null);
+        state.shuffledMaps.splice(state.currentQuestion, 0, null);
+
+        populateEditForm(); // عرض النموذج الفارغ في المحرر
+        persist();
+      }
+
+      function deleteCurrentQuestion() {
+        if (!Array.isArray(state.questions) || state.questions.length <= 1) {
+          alert("لا يمكن حذف السؤال الوحيد!");
+          return;
+        }
+        if (!confirm("هل أنت متأكد من حذف هذا السؤال؟")) return;
+
+        state.questions.splice(state.currentQuestion, 1);
+        if (Array.isArray(state.answeredQuestions))
+          state.answeredQuestions.splice(state.currentQuestion, 1);
+        if (Array.isArray(state.lastWrong))
+          state.lastWrong.splice(state.currentQuestion, 1);
+        if (Array.isArray(state.shuffledMaps))
+          state.shuffledMaps.splice(state.currentQuestion, 1);
+
+        if (state.currentQuestion >= state.questions.length)
+          state.currentQuestion = state.questions.length - 1;
+
+        document.getElementById("editPanel").style.display = "none";
+        document.querySelector(".quiz-box").style.display = "block";
+        document.getElementById("countersBox").style.display = "flex";
+        const q = getCurrentQuestionOrCreate();
+        const hasReading = q && (q.reading || q.readingText || q.paragraph);
+        document.getElementById("readingText").style.display = hasReading
+          ? "block"
+          : "none";
+        showQuestion();
+        persist();
+      }
+
+      window.addEventListener("load", attachEditPanelEvents);
+      /* ===== student build (English UI text) ===== */
+      function saveAppForOfflineUse() {
+        try {
+          // 1) أسئلة نظيفة وآمنة
+          const clean = (state.questions || []).map((q) => {
+            const qq = JSON.parse(JSON.stringify(q || {}));
+            qq.reading = qq.reading || { text: "", image: null, audio: null };
+            qq.question = qq.question || { text: "", image: null };
+            if (!Array.isArray(qq.options)) qq.options = [];
+            for (let i = 0; i < 4; i++)
+              qq.options[i] = qq.options[i] || { text: "", image: null };
+            if (
+              typeof qq.correct !== "number" ||
+              qq.correct < 0 ||
+              qq.correct >= qq.options.length
+            )
+              qq.correct = 0;
+            return qq;
+          });
+
+          // 2) إعدادات واجهة الطالب
+          const qTime =
+            typeof state.questionTime === "number" ? state.questionTime : 30;
+          const title = (
+            document.getElementById("quizTitle")?.innerHTML || ""
+          ).trim();
+          const instructions = (
+            document.getElementById("instructions")?.innerHTML || ""
+          ).trim();
+          const footer = (
+            document.getElementById("quizFooter")?.innerHTML || ""
+          ).trim();
+          // 👈 توريث نوع الأرقام (بدون أي '...')
+          const numeralType =
+            state.numeralType === "eastern" ? "eastern" : "arabic";
+
+          // 3) HTML الطالب
+          const logoData = quizConfig.logo ? quizConfig.logo : "";
+          const logoAlt = quizConfig.logoAlt ? quizConfig.logoAlt : "Logo";
+
+          const baseFooterHTML =
+            document.getElementById("quizFooter").innerHTML;
+          const teacherFooterHTML = (
+            document.getElementById("teacherFooter")?.innerHTML || ""
+          ).trim();
+          const html = `<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>الاختبار التفاعلي - نسخة الطالب</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;500;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"><\/script>
+<style>
+  *{box-sizing:border-box;font-family:"Tajawal","Segoe UI","Noto Sans",Tahoma,Geneva,Verdana,sans-serif}
+  body{background:#234a86;min-height:100vh;margin:0;padding:20px;color:#fff}
+  .container{max-width:900px;margin:20px auto}
+  .quiz-box{background:#fff;border-radius:15px;padding:24px;color:#333}
+  .header h1,.header p{text-align:center;margin:0 0 10px}
+  .reading-text{background:#fff;color:#1e3c72;padding:16px;border-radius:12px;margin:10px 0;text-align:left}
+  .reading-text img{max-width:100%;height:auto;border-radius:8px;display:block;margin:8px auto}
+  .reading-text audio{width:100%;display:block;margin-top:10px}
+  .question{font-size:1.2rem;margin:10px 0;font-weight:700;text-align:left}
+  .question img{max-width:100%;height:auto;border-radius:8px;display:block;margin:8px auto}
+  .counters{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:12px 0 16px 0;background:rgba(255,255,255,.96);color:#2a5298;padding:14px;border-radius:10px;font-weight:800}
+  .counter-chip{flex:1;minwidth:180px;background:rgba(255,255,255,.9);padding:8px 18px;border-radius:24px;text-align:center}
+  #questionCounter::before{content:"📌 ";margin-right:6px}
+  #timer::before{content:"⏳";margin-right:6px}
+  #scoreCounter::before{content:"🏆 ";margin-right:6px}
+  .options{display:grid;gap:10px}
+  .options[data-layout="4x1"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .option{background:#f8f9fa;padding:12px;border-radius:10px;cursor:pointer;min-height:110px;display:flex;align-items:center;justify-content:center;border:2px solid transparent}
+  .option[aria-disabled="true"]{opacity:.85;cursor:not-allowed}
+  .option.correct{border-color:#28a745;background:#28a745;color:#fff}
+  .option.wrong{border-color:#dc3545;background:#dc3545;color:#fff}
+  .option-content{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;width:100%}
+  .option-content img{width:100%;max-height:90px;object-fit:contain;border-radius:6px;display:block}
+  .controls{display:flex;gap:10px;justify-content:center;margin-top:14px}
+  .nav-btn{background:#007bff;color:#fff;border:none;padding:10px 22px;border-radius:20px;cursor:pointer}
+  #pauseBtn{background:#ffc107;color:#000}
+  .progress-bar{height:8px;background:#dee2e6;border-radius:4px;margin:16px 0;overflow:hidden}
+  .progress{height:100%;background:#4caf50;width:0;transition:width .3s}
+  footer{text-align:center;background:#f1f1f1;color:#333;border-radius:10px;padding:10px;margin-top:10px}
+  body.rtl-ar { direction: rtl; }
+  body.rtl-ar .question, body.rtl-ar .reading-text { text-align: right; }
+  body.rtl-ar .counters { direction: rtl; }
+  body.rtl-ar #questionCounter::before { margin-left: 6px; margin-right: 0; }
+  body.rtl-ar #scoreCounter::before { margin-left: 6px; margin-right: 0; }
+  body.rtl-ar #timer::before { margin-left: 8px; margin-right: 0; }
+  @media(max-width:768px){.options{grid-template-columns:1fr}.option{min-height:100px}}
+.header-grid{
+  display:grid;
+  grid-template-columns: 140px 1fr; /* يمين شعار، يسار نص */
+  align-items:center;
+  gap:12px;
+  text-align: unset; /* لا نفرض مركز */
+}
+.header-logo{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.header-main h1{
+  margin:0 0 6px 0;
+}
+@media (max-width: 600px){
+  .header-grid{
+    grid-template-columns: 100px 1fr;
+    gap:10px;
+  }
+}
+:root { --container-max: 900px; } /* طابق قيمة حاوية الكويز لديك */
+
+#teacherFooter,
+#quizFooter{
+  max-width: var(--container-max);
+  margin: 16px auto;       /* توسيط التذييلين */
+  text-align: center;
+  padding: 10px;
+  background: #f1f1f1;
+  color: #333;
+  border-radius: 10px;
+  /* احرص ألا يكون هناك width:100% لعنصر footer في مكان آخر */
+}
+  </style>
+</head>
+<body>
+<div class="container">
+ <div class="header header-grid">
+  <div class="header-logo">
+    <img id="quizLogo" alt="${logoAlt}" src="${logoData}" style="${
+            logoData ? "display:block;" : "display:none;"
+          } max-width:100%; height:auto;" />
+  </div>
+  <div class="header-main">
+    <h1 id="quizTitle">${formatHeader(quizConfig.title)}</h1>
+    <p id="instructions">${formatSubheader(quizConfig.instructions)}</p>
+  </div>
+</div>
+
+
+  <div class="counters" id="countersBox">
+    <div id="questionCounter" class="counter-chip">السؤال ٠ من ٠</div>
+    <div id="timer" class="counter-chip">الوقت المتبقي: ٠ ثانية</div>
+    <div id="scoreCounter" class="counter-chip">النتيجة: ٠ من ٠</div>
+  </div>
+
+  <div class="reading-text" id="readingText" style="display:none"></div>
+
+  <div class="quiz-box">
+    <div class="question" id="question"></div>
+    <div class="options" id="options"></div>
+    <div class="controls">
+      <button class="nav-btn" id="prevBtn" onclick="previousQuestion()" disabled>السابق</button>
+      <button class="nav-btn" id="pauseBtn" onclick="togglePause()">إيقاف مؤقت</button>
+      <button class="nav-btn" id="nextBtn" onclick="nextQuestion()">التالي</button>
+    </div>
+    <div class="progress-bar"><div class="progress" id="progress"></div></div>
+  </div>
+
+  <div class="score-board" id="scoreBoard" style="display:none;text-align:center;color:#fff">
+    <h2>نتيجتك النهائية: <span id="finalScore">0</span>/<span id="totalQuestions">0</span></h2>
+    <button class="nav-btn" onclick="restartQuiz()">إعادة المحاولة</button>
+  </div>
+</div>
+
+${
+  teacherFooterHTML
+    ? `<footer id="teacherFooter">${teacherFooterHTML}</footer>`
+    : ``
+}
+<footer id="quizFooter">${baseFooterHTML}</footer>
+
+<script>
+  // 👇 نمرّر numeralType هنا أيضًا (قيمة جاهزة من المعلّم)
+  const state={questions:${JSON.stringify(
+    clean
+  )},currentQuestion:0,score:0,questionTime:${qTime},timeLeft:${qTime},timerId:null,isPaused:false,answeredQuestions:[],lastWrong:[],shuffledMaps:[],optionsLayout:"${
+            state.optionsLayout === "4x1" ? "4x1" : "2x2"
+          }",numeralType:"${numeralType}"}; 
+  // تنسيق أرقام موحّد في الطالب حسب state.numeralType
+  function formatNumber(n){
+    var num = (typeof n==="number" && isFinite(n)) ? n : 0;
+    try{
+      var loc = (state.numeralType==="eastern") ? "ar-EG" : "en-US";
+      return new Intl.NumberFormat(loc).format(num);
+    }catch(e){
+      return String(num);
+    }
+  }
+  // توافق مع أي نداءات سابقة تستخدم f(...)
+  function f(n){ return formatNumber(n); }
+
+  // تعقيم بسيط (يعمل حتى لو لم تُحمَّل DOMPurify)
+  function sanitizeHTML(h){
+    if(!window.DOMPurify) return h||"";
+    return DOMPurify.sanitize(h||"",{
+      ADD_TAGS:["a","u","mark","blockquote","hr","pre","code","h1","h2","h3","h4","h5","h6","ul","ol","li","img","table","thead","tbody","tr","td","th","p","span","div","br","sub","sup","strong","em","audio","source"],
+      ALLOWED_ATTR:["src","alt","style","class","rowspan","colspan","href","target","rel","dir","width","height","controls","preload","type"],
+      ALLOW_DATA_ATTR:false,
+      FORBID_ATTR:["onerror","onclick"]
+    });
+  }
+
+  function looksHTML(s){ return /<\\/?[a-z][\\s\\S]*>/i.test(s||""); }
+
+  // نفس مُنسّق النص من المعلّم (// للسطر و /// للفاصل)
+  function plainToHTMLStrict(src){
+    if(!src||typeof src!=="string") return "";
+    function ESC(s){return s.replace(/[&<>]/g,function(m){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[m];});}
+    var lines = src.replace(/\\r\\n?/g,"\\n").split("\\n");
+    var out=[];
+    for(var i=0;i<lines.length;i++){
+      var t=lines[i].trim();
+      if(!t){ out.push("<p>&nbsp;</p>"); continue; }
+      if(/^\\/{3,}$/.test(t)){ out.push("<hr>"); continue; }
+      var s=ESC(lines[i]).replace(/(^|[^:])\\/{2,}[ \\t]*/g,function(_,p1){return p1+"<br>";});
+      out.push("<p>"+s+"</p>");
+    }
+    if(!out.length) out.push("<p>&nbsp;</p>");
+    return out.join("");
+  }
+
+  function formatQuizContent(html){
+    if(!html||typeof html!=="string") return "";
+    var rendered = looksHTML(html) ? html : plainToHTMLStrict(html);
+    var tmp = document.createElement("div");
+    tmp.innerHTML = rendered;
+    return sanitizeHTML(tmp.innerHTML);
+  }
+
+  function applyLayout(){
+    var el=document.getElementById("options"); if(!el) return;
+    var cols = (state.optionsLayout==="4x1")?4:2;
+    el.style.gridTemplateColumns="repeat("+cols+",1fr)";
+    if(state.optionsLayout==="4x1") el.setAttribute("data-layout","4x1"); else el.removeAttribute("data-layout");
+  }
+
+  function updateTimer(){ document.getElementById("timer").textContent = "الوقت المتبقي: " + formatNumber(state.timeLeft) + " ثانية"; }
+  function updateQC(){ document.getElementById("questionCounter").textContent = "السؤال " + formatNumber(state.currentQuestion+1) + " من " + formatNumber(state.questions.length); }
+  function updateSC(){ document.getElementById("scoreCounter").textContent = "النتيجة: " + formatNumber(state.score) + " من " + formatNumber(state.questions.length); }
+
+  function shuffleOnce(i){
+    if(state.shuffledMaps[i]) return state.shuffledMaps[i];
+    var map=(state.questions[i].options||[]).map(function(_,k){return k;});
+    for(var j=map.length-1;j>0;j--){ var r=Math.floor(Math.random()*(j+1)); var t=map[j]; map[j]=map[r]; map[r]=t; }
+    state.shuffledMaps[i]=map; return map;
+  }
+
+  function startTimer(){
+    clearInterval(state.timerId);
+    var endAt=Date.now()+state.timeLeft*1000;
+    state.timerId=setInterval(function(){
+      if(state.isPaused) return;
+      var remain=Math.max(0,Math.ceil((endAt-Date.now())/1000));
+      if(remain!==state.timeLeft){ state.timeLeft=remain; updateTimer(); }
+      if(remain<=0){ clearInterval(state.timerId); nextQuestion(); }
+    },200);
+  }
+
+function show(){
+  clearInterval(state.timerId);
+  state.timeLeft = state.questionTime;
+
+  var q = state.questions[state.currentQuestion] || {};
+  var reading = document.getElementById("readingText"); reading.innerHTML = "";
+  if (q.reading && (q.reading.text || q.reading.image || q.reading.audio)) {
+    reading.style.display = "block";
+    if (q.reading.text)  { var d  = document.createElement("div"); d.innerHTML  = formatQuizContent(q.reading.text);  reading.appendChild(d); }
+    if (q.reading.audio) { var au = document.createElement("audio"); au.controls = true; au.preload = "none"; au.src = q.reading.audio; au.style.width = "100%"; au.style.margin = "8px 0"; reading.appendChild(au); }
+    if (q.reading.image) { var im = document.createElement("img"); im.src = q.reading.image; reading.appendChild(im); }
+  } else {
+    reading.style.display = "none";
+  }
+
+  var qe = document.getElementById("question"); qe.innerHTML = "";
+  var qc = document.createElement("div");
+  if (q.question && q.question.text)  { var d2 = document.createElement("div"); d2.innerHTML = formatQuizContent(q.question.text); qc.appendChild(d2); }
+  if (q.question && q.question.image) { var i2 = document.createElement("img"); i2.src = q.question.image; qc.appendChild(i2); }
+  qe.appendChild(qc);
+
+  var optEl = document.getElementById("options"); optEl.innerHTML = ""; applyLayout();
+  var map = shuffleOnce(state.currentQuestion);
+  var wasAnswered = state.answeredQuestions[state.currentQuestion] !== undefined &&
+                    state.answeredQuestions[state.currentQuestion] !== null;
+
+  for (var mi = 0; mi < map.length; mi++) {
+    var orig = map[mi];
+    var opt  = q.options[orig];
+    if (!opt || (!opt.text && !opt.image)) continue;
+
+    var w = document.createElement("div");
+    w.className = "option";
+    w.setAttribute("role", "button");
+    w.setAttribute("tabindex", "0");
+    // ✅ اربط الفهرس الأصلي بالخيار المعروض
+    w.dataset.orig = String(orig);
+
+    var c = document.createElement("div");
+    c.className = "option-content";
+
+    if (opt.image) { var im2 = document.createElement("img"); im2.src = opt.image; c.appendChild(im2); }
+    if (opt.text)  { var sp  = document.createElement("span"); sp.innerHTML = formatQuizContent(opt.text); c.appendChild(sp); }
+
+    w.appendChild(c);
+
+    if (wasAnswered) {
+      w.setAttribute("aria-disabled","true");
+      var correct = q.correct;
+      if (orig === correct) w.classList.add("correct");
+      if (state.answeredQuestions[state.currentQuestion] === false &&
+          state.lastWrong[state.currentQuestion] === orig) {
+        w.classList.add("wrong");
+      }
+    } else {
+      // ✅ استخدم this بدلاً من التقاط w بـ var داخل closure
+      (function(sel){
+        w.onclick = function(){ check(sel, this); };
+        w.onkeydown = function(e){
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); check(sel, this); }
+        };
+      })(orig);
+      // بديل مكافئ: تمرير w للـ IIFE
+      // (function(sel, elRef){
+      //   elRef.onclick = function(){ check(sel, elRef); };
+      //   elRef.onkeydown = function(e){
+      //     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); check(sel, elRef); }
+      //   };
+      // })(orig, w);
+    }
+
+    optEl.appendChild(w);
+  }
+
+  var total = state.questions.length || 1;
+  document.getElementById("progress").style.width = (state.currentQuestion / total) * 100 + "%";
+  document.getElementById("prevBtn").disabled = (state.currentQuestion === 0);
+
+  updateQC(); updateSC(); updateTimer(); startTimer();
+}
+
+  function check(si,el){
+    var q=state.questions[state.currentQuestion];
+    if(state.answeredQuestions[state.currentQuestion]!=null) return;
+    var correct=q.correct;
+    Array.from(document.querySelectorAll(".option")).forEach(function(n){
+  var orig = Number(n.dataset.orig);
+  if (orig === correct) n.classList.add("correct");
+  n.setAttribute("aria-disabled","true");
+});
+    if(si!==correct && el) el.classList.add("wrong");
+    if(si===correct){ state.score++; state.answeredQuestions[state.currentQuestion]=true; }
+    else { state.answeredQuestions[state.currentQuestion]=false; state.lastWrong[state.currentQuestion]=si; }
+    updateSC();
+    setTimeout(function(){ if(state.currentQuestion<state.questions.length-1) nextQuestion(); else showResult(); },700);
+  }
+
+  function nextQuestion(){ if(state.currentQuestion>=state.questions.length-1){showResult();return;} state.currentQuestion++; show(); }
+  function previousQuestion(){ if(state.currentQuestion>0){state.currentQuestion--; show();} }
+  function togglePause(){
+    var b=document.getElementById("pauseBtn");
+    if(!state.isPaused){ state.isPaused=true; clearInterval(state.timerId); if(b){b.textContent="استئناف"; b.style.background="#28a745"; b.style.color="#fff";} return; }
+    state.isPaused=false; if(b){ b.textContent="إيقاف مؤقت"; b.style.background="#ffc107"; b.style.color="#000"; } startTimer();
+  }
+  function showResult(){
+    clearInterval(state.timerId);
+    document.querySelector(".quiz-box").style.display="none";
+    document.getElementById("scoreBoard").style.display="block";
+    document.getElementById("readingText").style.display="none";
+    document.getElementById("countersBox").style.display="none";
+    document.getElementById("finalScore").textContent=formatNumber(state.score);
+    document.getElementById("totalQuestions").textContent=formatNumber(state.questions.length);
+  }
+  function restartQuiz(){
+    state.currentQuestion=0; state.score=0; state.timeLeft=state.questionTime;
+    state.answeredQuestions=[]; state.lastWrong=[];
+    document.querySelector(".quiz-box").style.display="block";
+    document.getElementById("scoreBoard").style.display="none";
+    document.getElementById("countersBox").style.display="flex";
+    show();
+  }
+
+  window.nextQuestion=nextQuestion; window.previousQuestion=previousQuestion; window.togglePause=togglePause; window.restartQuiz=restartQuiz;
+  window.addEventListener("load", function() { document.body.classList.add('rtl-ar'); show(); });
+<\/script>
+</body></html>`;
+
+          // 4) تنزيل الملف
+          const blob = new Blob([html], { type: "text/html" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "quiz_student_offline_ar.html";
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 200);
+        } catch (e) {
+          console.error(e);
+          alert("حدث خطأ أثناء إنشاء نسخة الطالب.");
+        }
+      }
+
+      function resetQuestions() {
+        if (!confirm("سيتم مسح جميع الأسئلة الحالية. هل تريد المتابعة؟"))
+          return;
+
+        // أوقف المؤقّت واحذف أي حفظ سابق
+        clearInterval(state.timerId);
+        state.timerId = null;
+        state.isPaused = false;
+        localStorage.removeItem(STORAGE_KEY); // ← مهم جداً حتى لا يرجّع 30 ثانية من التخزين
+
+        // صفّر الحالة
+        state.questions = [];
+        state.currentQuestion = 0;
+        state.score = 0;
+        state.timeLeft = 0; // ← بدلاً من state.questionTime
+        state.answeredQuestions = [];
+        state.lastWrong = [];
+        state.shuffledMaps = [];
+
+        // نظّف الواجهة
+        const reading = document.getElementById("readingText");
+        const qEl = document.getElementById("question");
+        const opts = document.getElementById("options");
+        const prog = document.getElementById("progress");
+        if (reading) reading.style.display = "none";
+        if (qEl) qEl.innerHTML = "";
+        if (opts) opts.innerHTML = "";
+        if (prog) prog.style.width = "0%";
+
+        // عطّل أزرار التنقّل وأعد زر الإيقاف المؤقّت لهيئته
+        const prev = document.getElementById("prevBtn");
+        const next = document.getElementById("nextBtn");
+        const pause = document.getElementById("pauseBtn");
+        if (prev) prev.disabled = true;
+        if (next) next.disabled = true;
+        if (pause) {
+          pause.textContent = "إيقاف مؤقت";
+          pause.style.background = "#ffc107";
+          pause.style.color = "#000";
+        }
+        // عدادات صفرية (بلا تشغيل مؤقّت)
+        updateQuestionCounter();
+        updateTimerDisplay();
+        updateScoreCounter();
+
+        // إن كان المحرّر مفتوحًا، أنشئ سؤالًا فارغًا فورًا للبدء (من دون تشغيل المؤقّت)
+        const editPanel = document.getElementById("editPanel");
+        if (editPanel && editPanel.style.display === "block") {
+          state.questions.push({
+            reading: { text: "", image: null, audio: null },
+            question: { text: "", image: null },
+            options: [
+              { text: "", image: null },
+              { text: "", image: null },
+              { text: "", image: null },
+              { text: "", image: null },
+            ],
+            correct: 0,
+          });
+          state.currentQuestion = 0;
+          state.answeredQuestions = [null];
+          state.lastWrong = [null];
+          populateEditForm();
+        }
+      }
+
+      function resetProgress() {
+        // عند عدم وجود أسئلة: صفّر الواجهة ولا تنتقل للنتيجة
+        if (!Array.isArray(state.questions) || state.questions.length === 0) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+          state.isPaused = false;
+
+          const qb = document.querySelector(".quiz-box");
+          const sb = document.getElementById("scoreBoard");
+          const cb = document.getElementById("countersBox");
+          if (qb) qb.style.display = "block";
+          if (sb) sb.style.display = "none";
+          if (cb) cb.style.display = "flex";
+
+          const reading = document.getElementById("readingText");
+          const qEl = document.getElementById("question");
+          const opts = document.getElementById("options");
+          const prog = document.getElementById("progress");
+          if (reading) reading.style.display = "none";
+          if (qEl) qEl.innerHTML = "";
+          if (opts) opts.innerHTML = "";
+          if (prog) prog.style.width = "0%";
+
+          const qc = document.getElementById("questionCounter");
+          const tm = document.getElementById("timer");
+          const sc = document.getElementById("scoreCounter");
+          if (qc) updateQuestionCounter();
+          if (tm) updateTimerDisplay();
+          if (sc) updateScoreCounter();
+          const prev = document.getElementById("prevBtn");
+          const next = document.getElementById("nextBtn");
+          if (prev) prev.disabled = true;
+          if (next) next.disabled = true;
+
+          return; // انتهى: لا شيء لنُعيد ضبطه فعليًا
+        }
+
+        // الحالة العادية: يوجد أسئلة
+        if (!confirm("هل تريد تصفير التقدم؟")) return;
+        localStorage.removeItem(STORAGE_KEY);
+        state.currentQuestion = 0;
+        state.score = 0;
+        state.timeLeft = state.questionTime;
+        state.answeredQuestions = new Array(state.questions.length).fill(null);
+        state.lastWrong = new Array(state.questions.length).fill(null);
+        state.shuffledMaps = [];
+        showQuestion();
+      }
+
+      window.nextQuestion = nextQuestion;
+      window.previousQuestion = previousQuestion;
+      window.togglePause = togglePause;
+      window.restartQuiz = restartQuiz;
+
+      window.addEventListener("load", () => {
+        const rt = document.getElementById("readingText");
+        if (rt) rt.style.display = "none";
+        document.getElementById("loadButton").onclick = loadQuestionsFromFile;
+        document.getElementById("saveQuestionsButton").onclick =
+          saveQuestionsToFile;
+        document.getElementById("saveAppButton").onclick = saveAppForOfflineUse;
+
+        document.addEventListener("keydown", (e) => {
+          const tag = (e.target && e.target.tagName) || "";
+          if (tag === "INPUT" || tag === "TEXTAREA") return;
+          if (!/^\d$/.test(e.key)) return;
+          const idx = Number(e.key) - 1;
+          const map = state.shuffledMaps[state.currentQuestion] || [];
+          if (
+            idx >= 0 &&
+            idx < map.length &&
+            state.answeredQuestions[state.currentQuestion] === null
+          ) {
+            e.preventDefault();
+            const origIdx = map[idx];
+            if (origIdx !== undefined) checkAnswer(origIdx);
+          }
+        });
+
+        init();
+        const layoutSel = document.getElementById("optionsLayout");
+        if (layoutSel) layoutSel.value = state.optionsLayout;
+      });
+
+      // لصق صورة للسؤال مباشرة (عام — يبقى فعّالاً)
+      document.addEventListener("paste", (e) => {
+        const item = [...(e.clipboardData?.items || [])].find(
+          (i) => i.type && i.type.startsWith("image/")
+        );
+        if (!item) return;
+
+        const file = item.getAsFile();
+        const r = new FileReader();
+        r.onload = () => {
+          const url = r.result;
+          const q = getCurrentQuestionOrCreate(); // ← استخدام الدالة الجديدة
+          if (!q.question) q.question = { text: "", image: null };
+          q.question.image = url;
+          showQuestion();
+          persist();
+        };
+        r.readAsDataURL(file);
+
+        window.addEventListener("load", () => {
+          try {
+            init();
+          } catch (e) {
+            console.error(e);
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

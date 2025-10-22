@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html dir="rtl" lang="ar">
   <head>
@@ -19,6 +18,9 @@
       src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"
       defer
     ></script>
+
+    <!-- أضف هذه المكتبة في <head> لتمكين حفظ الشهادة كصورة: -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
     <style>
       * {
@@ -211,9 +213,11 @@
         border-radius: 25px;
         cursor: pointer;
         font-size: 1.05em;
-        margin: 18px auto;
-        display: block;
         transition: transform 0.2s ease;
+      }
+      .restart-btn:hover {
+        background: #0056b3;
+        transform: translateY(-2px);
       }
 
       .reading-text {
@@ -551,6 +555,178 @@
         .header-grid {
           grid-template-columns: 100px 1fr;
           gap: 10px;
+        }
+      }
+      /* أنماط الشهادة */
+      .certificate-container {
+        display: none;
+        max-width: 800px;
+        margin: 20px auto;
+        background: linear-gradient(135deg, #f9f9f9 0%, #ffffff 100%);
+        border: 15px solid #1e3c72;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        position: relative;
+        text-align: center;
+      }
+
+      .certificate-header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 10px;
+        text-align: center;
+      }
+
+      .certificate-logo {
+        max-width: 100px;
+        height: auto;
+      }
+
+      .certificate-quiz-title {
+        color: #333;
+        font-size: 1.5em;
+        font-weight: 500;
+        margin: 0;
+      }
+
+      .certificate-title {
+        color: #1e3c72;
+        font-size: 2.8em;
+        font-weight: bold;
+        margin: 15px 0 20px 0;
+        text-align: center;
+      }
+
+      .certificate-body {
+        margin: 30px 0;
+        padding: 20px;
+        border: 2px dashed #1e3c72;
+        border-radius: 15px;
+        background: rgba(255, 255, 255, 0.8);
+      }
+
+      .student-name {
+        font-size: 2em;
+        color: #1e3c72;
+        margin: 20px 0;
+        font-weight: bold;
+      }
+
+      .achievement-text {
+        font-size: 1.3em;
+        color: #333;
+        margin: 15px 0;
+        line-height: 1.6;
+      }
+
+      .score-text {
+        font-size: 1.4em;
+        color: #28a745;
+        font-weight: bold;
+        margin: 20px 0;
+      }
+
+      .teacher-name {
+        font-size: 1.3em;
+        color: #1e3c72;
+        margin-top: 30px;
+        font-weight: bold;
+      }
+
+      .certificate-footer {
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid #ccc;
+        color: #666;
+        font-size: 0.9em;
+      }
+
+      .certificate-buttons {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+        margin-top: 25px;
+      }
+
+      .certificate-btn {
+        background: #28a745;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 25px;
+        cursor: pointer;
+        font-size: 1.1em;
+        transition: all 0.3s ease;
+      }
+
+      .certificate-btn:hover {
+        background: #218838;
+        transform: translateY(-2px);
+      }
+
+      .certificate-btn.print {
+        background: #007bff;
+      }
+
+      .certificate-btn.print:hover {
+        background: #0056b3;
+      }
+
+      .certificate-btn.close {
+        background: #6c757d;
+      }
+
+      .certificate-btn.close:hover {
+        background: #545b62;
+      }
+
+      .no-certificate-message {
+        background: #fff3cd;
+        color: #856404;
+        padding: 15px;
+        border-radius: 10px;
+        margin: 20px 0;
+        text-align: center;
+        border: 1px solid #ffeaa7;
+      }
+
+      /* إخفاء العناصر غير المرغوبة في الطباعة */
+      @media print {
+        /* إخفاء كل شيء في الصفحة افتراضيًا */
+        body > * {
+          display: none !important;
+        }
+
+        /* إظهار حاوية الشهادة فقط */
+        .certificate-container {
+          display: block !important;
+        }
+
+        /* إخفاء أزرار التحكم داخل الشهادة عند الطباعة */
+        .certificate-container .certificate-buttons {
+          display: none !important;
+        }
+
+        /* تحسين مظهر الشهادة في الطباعة */
+        .certificate-container {
+          margin: 0 !important;
+          padding: 20px !important;
+          border: 10px solid #1e3c72 !important;
+          box-shadow: none !important;
+          border-radius: 15px !important;
+          max-width: 100% !important;
+          width: auto !important;
+        }
+
+        /* إعادة تعيين أنماط الصفحة للطباعة */
+        body {
+          background: white !important;
+          margin: 0 !important;
+          padding: 0 !important;
         }
       }
     </style>
@@ -966,9 +1142,33 @@
           >٠</span
         >
       </h2>
-      <button class="restart-btn" onclick="restartQuiz()">
-        إعادة المحاولة
-      </button>
+
+      <!-- رسالة عدم الاستحقاق -->
+      <div
+        class="no-certificate-message"
+        id="noCertificateMsg"
+        style="display: none"
+      >
+        <p>
+          للحصول على شهادة الإنجاز، يجب تحقيق 80% على الأقل من الدرجة الكلية
+        </p>
+        <p>حاول مرة أخرى للوصول إلى هذا المستوى!</p>
+      </div>
+
+      <div class="certificate-buttons">
+        <button
+          class="certificate-btn"
+          id="certificateBtn"
+          onclick="openCertificateForm()"
+          style="display: none"
+        >
+          🏆 الحصول على شهادة الإنجاز
+        </button>
+
+        <button class="restart-btn" onclick="restartQuiz()">
+          إعادة المحاولة
+        </button>
+      </div>
     </div>
 
     <div class="config-panel" id="configPanel" style="text-align: right">
@@ -981,7 +1181,6 @@
         <label for="footerInput">نص التذييل:</label>
         <textarea class="form-control" id="footerInput" rows="3">
 إعداد وتصميم / ملتقى معلمي ومعلمات المواد الأخرى ـ المملكة العربية السعودية</textarea
-
         >
       </div>
       <div class="form-group">
@@ -1798,23 +1997,6 @@
           state.currentQuestion--;
           showQuestion();
         }
-      }
-
-      function showResult() {
-        clearInterval(state.timerId);
-        document.querySelector(".quiz-box").style.display = "none";
-        document.getElementById("scoreBoard").style.display = "block";
-        document.getElementById("teacherButtons").style.display = "none";
-        document.getElementById("readingText").style.display = "none";
-        document.getElementById("countersBox").style.display = "none";
-        document.getElementById("finalScore").textContent = formatNumber(
-          state.score
-        );
-        document.getElementById("totalQuestions").textContent = formatNumber(
-          state.questions.length
-        );
-        applyNumeralTypeToPage();
-        persist();
       }
 
       function restartQuiz() {
@@ -2792,6 +2974,367 @@
           const teacherFooterHTML = (
             document.getElementById("teacherFooter")?.innerHTML || ""
           ).trim();
+
+          const certificateHTML = `
+    <!-- نموذج إدخال بيانات الشهادة -->
+    <div
+      class="config-panel"
+      id="certificateForm"
+      style="text-align: right; display: none"
+    >
+      <h3>بيانات الشهادة</h3>
+
+      <div class="form-group">
+        <label for="studentNameInput">اسم الطالب:</label>
+        <input
+          class="form-control"
+          id="studentNameInput"
+          type="text"
+          placeholder="أدخل اسم الطالب"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="teacherNameInput">اسم المعلم:</label>
+        <input
+          class="form-control"
+          id="teacherNameInput"
+          type="text"
+          placeholder="أدخل اسم المعلم"
+          value="معلم المادة"
+        />
+      </div>
+
+      <div class="form-group" style="display: flex; gap: 8px; flex-wrap: wrap">
+        <button
+          class="nav-btn"
+          onclick="generateCertificate()"
+          style="background: #28a745"
+        >
+          إنشاء الشهادة
+        </button>
+        <button class="nav-btn" onclick="closeCertificateForm()">إلغاء</button>
+      </div>
+    </div>
+
+    <!-- عرض الشهادة -->
+    <div class="certificate-container" id="certificateContainer">
+      <div class="certificate-header">
+        <img id="certificateLogo" alt="شعار" class="certificate-logo" />
+        <h2 class="certificate-quiz-title" id="certificateQuizTitle">
+          عنوان الاختبار
+        </h2>
+      </div>
+
+      <h1 class="certificate-title">شهادة إنجاز</h1>
+
+      <div class="certificate-body">
+        <div class="student-name" id="certificateStudentName">اسم الطالب</div>
+
+        <div class="achievement-text">
+          تهانينا! لقد أتممت الاختبار التفاعلي بنجاح
+        </div>
+
+        <div class="score-text" id="certificateScoreText">
+          حققت نتيجة 20 من 25
+        </div>
+
+        <div class="achievement-text">
+          نظير جهودك المتميزة وإصرارك على التعلّم، نقدم لك هذه الشهادة تقديرًا
+          لإنجازك البارع
+        </div>
+
+        <div class="teacher-name" id="certificateTeacherName">
+          المعلم: اسم المعلم
+        </div>
+      </div>
+
+      <div class="certificate-footer">
+        <p>شهادة معتمدة من نظام الاختبارات التفاعلية</p>
+      </div>
+
+      <div class="certificate-buttons">
+        <button class="certificate-btn print" onclick="printCertificate()">
+          🖨️ طباعة الشهادة
+        </button>
+        <button class="certificate-btn" onclick="downloadCertificate()">
+          📥 حفظ كصورة
+        </button>
+        <button class="certificate-btn close" onclick="closeCertificate()">
+          ✕ إغلاق
+        </button>
+      </div>
+    </div>
+          `;
+
+          const certificateCSS = `
+      .config-panel {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: #fff;
+        padding: 22px;
+        border-radius: 14px;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+        display: none;
+        color: #333;
+        z-index: 9999;
+        width: 92%;
+        max-width: 520px;
+      }
+      .form-control {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        resize: vertical;
+      }
+      .form-group {
+        margin-top: 12px;
+      }
+      .restart-btn {
+        background: #007bff;
+        color: #fff;
+        border: none;
+        padding: 12px 28px;
+        border-radius: 25px;
+        cursor: pointer;
+        font-size: 1.05em;
+        transition: transform 0.2s ease;
+      }
+      .restart-btn:hover {
+        background: #0056b3;
+        transform: translateY(-2px);
+      }
+      /* أنماط الشهادة */
+      .certificate-container {
+        display: none;
+        max-width: 800px;
+        margin: 20px auto;
+        background: linear-gradient(135deg, #f9f9f9 0%, #ffffff 100%);
+        border: 15px solid #1e3c72;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        position: relative;
+        text-align: center;
+      }
+
+      .certificate-header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 10px;
+        text-align: center;
+      }
+
+      .certificate-logo {
+        max-width: 100px;
+        height: auto;
+      }
+
+      .certificate-quiz-title {
+        color: #333;
+        font-size: 1.5em;
+        font-weight: 500;
+        margin: 0;
+      }
+
+      .certificate-title {
+        color: #1e3c72;
+        font-size: 2.8em;
+        font-weight: bold;
+        margin: 15px 0 20px 0;
+        text-align: center;
+      }
+
+      .certificate-body {
+        margin: 30px 0;
+        padding: 20px;
+        border: 2px dashed #1e3c72;
+        border-radius: 15px;
+        background: rgba(255, 255, 255, 0.8);
+      }
+
+      .student-name {
+        font-size: 2em;
+        color: #1e3c72;
+        margin: 20px 0;
+        font-weight: bold;
+      }
+
+      .achievement-text {
+        font-size: 1.3em;
+        color: #333;
+        margin: 15px 0;
+        line-height: 1.6;
+      }
+
+      .score-text {
+        font-size: 1.4em;
+        color: #28a745;
+        font-weight: bold;
+        margin: 20px 0;
+      }
+
+      .teacher-name {
+        font-size: 1.3em;
+        color: #1e3c72;
+        margin-top: 30px;
+        font-weight: bold;
+      }
+
+      .certificate-footer {
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid #ccc;
+        color: #666;
+        font-size: 0.9em;
+      }
+
+      .certificate-buttons {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+        margin-top: 25px;
+      }
+
+      .certificate-btn {
+        background: #28a745;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 25px;
+        cursor: pointer;
+        font-size: 1.1em;
+        transition: all 0.3s ease;
+      }
+
+      .certificate-btn:hover {
+        background: #218838;
+        transform: translateY(-2px);
+      }
+
+      .certificate-btn.print {
+        background: #007bff;
+      }
+
+      .certificate-btn.print:hover {
+        background: #0056b3;
+      }
+
+      .certificate-btn.close {
+        background: #6c757d;
+      }
+
+      .certificate-btn.close:hover {
+        background: #545b62;
+      }
+
+      .no-certificate-message {
+        background: #fff3cd;
+        color: #856404;
+        padding: 15px;
+        border-radius: 10px;
+        margin: 20px 0;
+        text-align: center;
+        border: 1px solid #ffeaa7;
+      }
+      /* إخفاء العناصر غير المرغوبة في الطباعة */
+      @media print {
+        body > * { display: none !important; }
+        .certificate-container { display: block !important; }
+        .certificate-container .certificate-buttons { display: none !important; }
+        .certificate-container { margin: 0 !important; padding: 20px !important; border: 10px solid #1e3c72 !important; box-shadow: none !important; border-radius: 15px !important; max-width: 100% !important; width: auto !important; }
+        body { background: white !important; margin: 0 !important; padding: 0 !important; }
+      }
+          `;
+
+          const certificateJS = `
+    function showCertificateOption() {
+      const scorePercentage = (state.score / state.questions.length) * 100;
+      const certificateBtn = document.getElementById("certificateBtn");
+      const noCertificateMsg = document.getElementById("noCertificateMsg");
+
+      if (scorePercentage >= 80) {
+        if (certificateBtn) certificateBtn.style.display = "block";
+        if (noCertificateMsg) noCertificateMsg.style.display = "none";
+      } else {
+        if (certificateBtn) certificateBtn.style.display = "none";
+        if (noCertificateMsg) noCertificateMsg.style.display = "block";
+      }
+    }
+
+    function openCertificateForm() {
+      document.getElementById("certificateForm").style.display = "block";
+    }
+
+    function closeCertificateForm() {
+      document.getElementById("certificateForm").style.display = "none";
+    }
+
+    function generateCertificate() {
+      const studentName = document.getElementById("studentNameInput").value.trim();
+      const teacherName = document.getElementById("teacherNameInput").value.trim();
+      if (!studentName) { alert("يرجى إدخال اسم الطالب"); return; }
+      
+      document.getElementById("certificateStudentName").textContent = studentName;
+      document.getElementById("certificateTeacherName").textContent = 'المعلم: ' + teacherName;
+      
+      const scoreText = 'حققت نتيجة ' + formatNumber(state.score) + ' من ' + formatNumber(state.questions.length) + ' (' + Math.round((state.score / state.questions.length) * 100) + '%)';
+      document.getElementById("certificateScoreText").textContent = scoreText;
+
+      const mainTitleEl = document.getElementById("quizTitle");
+      const certificateTitleEl = document.getElementById("certificateQuizTitle");
+      if (mainTitleEl && certificateTitleEl) {
+        certificateTitleEl.innerHTML = mainTitleEl.innerHTML;
+      }
+      
+      const mainLogo = document.getElementById("quizLogo");
+      const certificateLogo = document.getElementById("certificateLogo");
+      if (mainLogo && mainLogo.src && mainLogo.style.display !== "none") {
+        certificateLogo.src = mainLogo.src;
+        certificateLogo.alt = mainLogo.alt || "شعار";
+        certificateLogo.style.display = "block";
+      } else {
+        certificateLogo.style.display = "none";
+      }
+
+      closeCertificateForm();
+      const certificateContainer = document.getElementById("certificateContainer");
+      certificateContainer.style.display = "block";
+    }
+
+    function closeCertificate() {
+      document.getElementById("certificateContainer").style.display = "none";
+    }
+
+    function printCertificate() {
+      window.print();
+    }
+
+    function downloadCertificate() {
+      const certificate = document.getElementById("certificateContainer");
+      const buttons = certificate.querySelector(".certificate-buttons");
+      if (buttons) { buttons.style.display = "none"; }
+
+      html2canvas(certificate, { scale: 2, useCORS: true, logging: false })
+        .then((canvas) => {
+          const link = document.createElement("a");
+          const studentName = document.getElementById("certificateStudentName").textContent.trim();
+          link.download = 'شهادة_إنجاز_' + studentName + '.png';
+          link.href = canvas.toDataURL("image/png", 1.0);
+          link.click();
+        })
+        .finally(() => {
+          if (buttons) { buttons.style.display = "flex"; }
+        });
+    }
+          `;
+
           const html = `<!DOCTYPE html>
 <html dir="rtl" lang="ar">
 <head>
@@ -2801,6 +3344,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;500;700&display=swap" rel="stylesheet"/>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"><\/script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"><\/script>
 <style>
   *{box-sizing:border-box;font-family:"Tajawal","Segoe UI","Noto Sans",Tahoma,Geneva,Verdana,sans-serif}
   body{background:#234a86;min-height:100vh;margin:0;padding:20px;color:#fff}
@@ -2870,9 +3414,9 @@
   background: #f1f1f1;
   color: #333;
   border-radius: 10px;
-  /* احرص ألا يكون هناك width:100% لعنصر footer في مكان آخر */
 }
-  </style>
+${certificateCSS}
+</style>
 </head>
 <body>
 <div class="container">
@@ -2887,7 +3431,6 @@
     <p id="instructions">${formatSubheader(quizConfig.instructions)}</p>
   </div>
 </div>
-
 
   <div class="counters" id="countersBox">
     <div id="questionCounter" class="counter-chip">السؤال ٠ من ٠</div>
@@ -2908,11 +3451,29 @@
     <div class="progress-bar"><div class="progress" id="progress"></div></div>
   </div>
 
-  <div class="score-board" id="scoreBoard" style="display:none;text-align:center;color:#fff">
-    <h2>نتيجتك النهائية: <span id="finalScore">0</span>/<span id="totalQuestions">0</span></h2>
-    <button class="nav-btn" onclick="restartQuiz()">إعادة المحاولة</button>
+  <div class="score-board" id="scoreBoard" style="display:none;">
+      <h2>
+        نتيجتك النهائية: <span id="finalScore">٠</span>/<span
+          id="totalQuestions"
+          >٠</span
+        >
+      </h2>
+      <div class="no-certificate-message" id="noCertificateMsg" style="display: none">
+        <p>للحصول على شهادة الإنجاز، يجب تحقيق 80% على الأقل من الدرجة الكلية</p>
+        <p>حاول مرة أخرى للوصول إلى هذا المستوى!</p>
+      </div>
+      <div class="certificate-buttons">
+        <button class="certificate-btn" id="certificateBtn" onclick="openCertificateForm()" style="display: none">
+          🏆 الحصول على شهادة الإنجاز
+        </button>
+        <button class="restart-btn" onclick="restartQuiz()">
+          إعادة المحاولة
+        </button>
+      </div>
   </div>
 </div>
+
+${certificateHTML}
 
 ${
   teacherFooterHTML
@@ -2938,8 +3499,6 @@ ${
       return String(num);
     }
   }
-  // توافق مع أي نداءات سابقة تستخدم f(...)
-  function f(n){ return formatNumber(n); }
 
   // تعقيم بسيط (يعمل حتى لو لم تُحمَّل DOMPurify)
   function sanitizeHTML(h){
@@ -3043,7 +3602,6 @@ function show(){
     w.className = "option";
     w.setAttribute("role", "button");
     w.setAttribute("tabindex", "0");
-    // ✅ اربط الفهرس الأصلي بالخيار المعروض
     w.dataset.orig = String(orig);
 
     var c = document.createElement("div");
@@ -3063,20 +3621,12 @@ function show(){
         w.classList.add("wrong");
       }
     } else {
-      // ✅ استخدم this بدلاً من التقاط w بـ var داخل closure
       (function(sel){
         w.onclick = function(){ check(sel, this); };
         w.onkeydown = function(e){
           if (e.key === "Enter" || e.key === " ") { e.preventDefault(); check(sel, this); }
         };
       })(orig);
-      // بديل مكافئ: تمرير w للـ IIFE
-      // (function(sel, elRef){
-      //   elRef.onclick = function(){ check(sel, elRef); };
-      //   elRef.onkeydown = function(e){
-      //     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); check(sel, elRef); }
-      //   };
-      // })(orig, w);
     }
 
     optEl.appendChild(w);
@@ -3112,6 +3662,9 @@ function show(){
     if(!state.isPaused){ state.isPaused=true; clearInterval(state.timerId); if(b){b.textContent="استئناف"; b.style.background="#28a745"; b.style.color="#fff";} return; }
     state.isPaused=false; if(b){ b.textContent="إيقاف مؤقت"; b.style.background="#ffc107"; b.style.color="#000"; } startTimer();
   }
+  
+  ${certificateJS}
+
   function showResult(){
     clearInterval(state.timerId);
     document.querySelector(".quiz-box").style.display="none";
@@ -3120,18 +3673,24 @@ function show(){
     document.getElementById("countersBox").style.display="none";
     document.getElementById("finalScore").textContent=formatNumber(state.score);
     document.getElementById("totalQuestions").textContent=formatNumber(state.questions.length);
+    showCertificateOption();
   }
   function restartQuiz(){
     state.currentQuestion=0; state.score=0; state.timeLeft=state.questionTime;
-    state.answeredQuestions=[]; state.lastWrong=[];
+    state.answeredQuestions= new Array(state.questions.length).fill(null);
+    state.lastWrong= new Array(state.questions.length).fill(null);
     document.querySelector(".quiz-box").style.display="block";
     document.getElementById("scoreBoard").style.display="none";
     document.getElementById("countersBox").style.display="flex";
     show();
   }
 
-  window.nextQuestion=nextQuestion; window.previousQuestion=previousQuestion; window.togglePause=togglePause; window.restartQuiz=restartQuiz;
-  window.addEventListener("load", function() { document.body.classList.add('rtl-ar'); show(); });
+  window.addEventListener("load", function() { 
+    document.body.classList.add('rtl-ar'); 
+    document.getElementById("certificateForm").style.display = "none";
+    document.getElementById("certificateContainer").style.display = "none";
+    show(); 
+  });
 <\/script>
 </body></html>`;
 
@@ -3269,36 +3828,6 @@ function show(){
       window.togglePause = togglePause;
       window.restartQuiz = restartQuiz;
 
-      window.addEventListener("load", () => {
-        const rt = document.getElementById("readingText");
-        if (rt) rt.style.display = "none";
-        document.getElementById("loadButton").onclick = loadQuestionsFromFile;
-        document.getElementById("saveQuestionsButton").onclick =
-          saveQuestionsToFile;
-        document.getElementById("saveAppButton").onclick = saveAppForOfflineUse;
-
-        document.addEventListener("keydown", (e) => {
-          const tag = (e.target && e.target.tagName) || "";
-          if (tag === "INPUT" || tag === "TEXTAREA") return;
-          if (!/^\d$/.test(e.key)) return;
-          const idx = Number(e.key) - 1;
-          const map = state.shuffledMaps[state.currentQuestion] || [];
-          if (
-            idx >= 0 &&
-            idx < map.length &&
-            state.answeredQuestions[state.currentQuestion] === null
-          ) {
-            e.preventDefault();
-            const origIdx = map[idx];
-            if (origIdx !== undefined) checkAnswer(origIdx);
-          }
-        });
-
-        init();
-        const layoutSel = document.getElementById("optionsLayout");
-        if (layoutSel) layoutSel.value = state.optionsLayout;
-      });
-
       // لصق صورة للسؤال مباشرة (عام — يبقى فعّالاً)
       document.addEventListener("paste", (e) => {
         const item = [...(e.clipboardData?.items || [])].find(
@@ -3317,15 +3846,284 @@ function show(){
           persist();
         };
         r.readAsDataURL(file);
+      });
+      // ======== نظام الشهادات ========
 
-        window.addEventListener("load", () => {
-          try {
-            init();
-          } catch (e) {
-            console.error(e);
+      function showCertificateOption() {
+        const scorePercentage = (state.score / state.questions.length) * 100;
+        const certificateBtn = document.getElementById("certificateBtn");
+        const noCertificateMsg = document.getElementById("noCertificateMsg");
+
+        if (scorePercentage >= 80) {
+          // يستحق الشهادة
+          if (certificateBtn) certificateBtn.style.display = "block";
+          if (noCertificateMsg) noCertificateMsg.style.display = "none";
+        } else {
+          // لا يستحق الشهادة
+          if (certificateBtn) certificateBtn.style.display = "none";
+          if (noCertificateMsg) noCertificateMsg.style.display = "block";
+        }
+      }
+
+      function openCertificateForm() {
+        document.getElementById("certificateForm").style.display = "block";
+      }
+
+      function closeCertificateForm() {
+        document.getElementById("certificateForm").style.display = "none";
+      }
+
+      function generateCertificate() {
+        const studentName = document
+          .getElementById("studentNameInput")
+          .value.trim();
+        const teacherName = document
+          .getElementById("teacherNameInput")
+          .value.trim();
+
+        if (!studentName) {
+          alert("يرجى إدخال اسم الطالب");
+          return;
+        }
+
+        // تعبئة بيانات الشهادة
+        document.getElementById("certificateStudentName").textContent =
+          studentName;
+        document.getElementById(
+          "certificateTeacherName"
+        ).textContent = `المعلم: ${teacherName}`;
+
+        const scoreText = `حققت نتيجة ${formatNumber(
+          state.score
+        )} من ${formatNumber(state.questions.length)} (${Math.round(
+          (state.score / state.questions.length) * 100
+        )}%)`;
+        document.getElementById("certificateScoreText").textContent = scoreText;
+
+        // تعبئة عنوان الاختبار
+        const mainTitleEl = document.getElementById("quizTitle");
+        const certificateTitleEl = document.getElementById(
+          "certificateQuizTitle"
+        );
+        if (mainTitleEl && certificateTitleEl) {
+          certificateTitleEl.innerHTML = mainTitleEl.innerHTML;
+        }
+
+        // نسخ الشعار من التطبيق الرئيسي
+        const mainLogo = document.getElementById("quizLogo");
+        const certificateLogo = document.getElementById("certificateLogo");
+
+        if (mainLogo && mainLogo.src && mainLogo.style.display !== "none") {
+          certificateLogo.src = mainLogo.src;
+          certificateLogo.alt = mainLogo.alt || "شعار";
+          certificateLogo.style.display = "block";
+        } else {
+          certificateLogo.style.display = "none";
+        }
+
+        // إظهار الشهادة وإخفاء النموذج
+        closeCertificateForm();
+        const certificateContainer = document.getElementById(
+          "certificateContainer"
+        );
+        certificateContainer.style.display = "block";
+        certificateContainer.classList.add("active");
+      }
+
+      function closeCertificate() {
+        document.getElementById("certificateContainer").style.display = "none";
+      }
+
+      function printCertificate() {
+        const certificate = document.getElementById("certificateContainer");
+        const originalDisplay = certificate.style.display;
+
+        certificate.style.display = "block";
+        window.print();
+        certificate.style.display = originalDisplay;
+      }
+
+      function downloadCertificate() {
+        const certificate = document.getElementById("certificateContainer");
+        const buttons = certificate.querySelector(".certificate-buttons");
+
+        // إخفاء الأزرار مؤقتًا
+        if (buttons) {
+          buttons.style.display = "none";
+        }
+
+        html2canvas(certificate, {
+          scale: 2,
+          useCORS: true,
+          logging: false,
+        })
+          .then((canvas) => {
+            const link = document.createElement("a");
+            const studentName = document
+              .getElementById("certificateStudentName")
+              .textContent.trim();
+            link.download = `شهادة_إنجاز_${studentName}.png`;
+            link.href = canvas.toDataURL("image/png", 1.0);
+            link.click();
+          })
+          .finally(() => {
+            // إظهار الأزرار مجددًا في كل الحالات (نجاح أو فشل)
+            if (buttons) {
+              buttons.style.display = "flex";
+            }
+          });
+      }
+
+      // تعديل دالة showResult لإضافة خيار الشهادة
+      function showResult() {
+        clearInterval(state.timerId);
+        document.querySelector(".quiz-box").style.display = "none";
+        document.getElementById("scoreBoard").style.display = "block";
+        document.getElementById("teacherButtons").style.display = "none";
+        document.getElementById("readingText").style.display = "none";
+        document.getElementById("countersBox").style.display = "none";
+        document.getElementById("finalScore").textContent = formatNumber(
+          state.score
+        );
+        document.getElementById("totalQuestions").textContent = formatNumber(
+          state.questions.length
+        );
+
+        // إظهار خيار الشهادة
+        showCertificateOption();
+        applyNumeralTypeToPage();
+        persist();
+      }
+
+      // [جديد] دمج كل تهيئة التحميل في مكان واحد
+      window.addEventListener("load", () => {
+        // تهيئة أزرار واجهة المعلم
+        document.getElementById("loadButton").onclick = loadQuestionsFromFile;
+        document.getElementById("saveQuestionsButton").onclick =
+          saveQuestionsToFile;
+        document.getElementById("saveAppButton").onclick = saveAppForOfflineUse;
+
+        // إضافة اختصارات لوحة المفاتيح
+        document.addEventListener("keydown", (e) => {
+          const tag = (e.target && e.target.tagName) || "";
+          if (tag === "INPUT" || tag === "TEXTAREA") return;
+          if (!/^\d$/.test(e.key)) return;
+          const idx = Number(e.key) - 1;
+          const map = state.shuffledMaps[state.currentQuestion] || [];
+          if (
+            idx >= 0 &&
+            idx < map.length &&
+            state.answeredQuestions[state.currentQuestion] === null
+          ) {
+            e.preventDefault();
+            const origIdx = map[idx];
+            if (origIdx !== undefined) checkAnswer(origIdx);
           }
         });
+
+        // تهيئة عناصر الشهادة (مخفية افتراضيًا)
+        document.body.classList.add("rtl-ar");
+        document.getElementById("certificateForm").style.display = "none";
+        document.getElementById("certificateContainer").style.display = "none";
+        document.getElementById("certificateBtn").style.display = "none";
+        document.getElementById("noCertificateMsg").style.display = "none";
+
+        // بدء التطبيق
+        init();
+
+        // مزامنة واجهة الإعدادات مع الحالة
+        const layoutSel = document.getElementById("optionsLayout");
+        if (layoutSel) layoutSel.value = state.optionsLayout;
       });
     </script>
+    <!-- نموذج إدخال بيانات الشهادة -->
+    <div
+      class="config-panel"
+      id="certificateForm"
+      style="text-align: right; display: none"
+    >
+      <h3>بيانات الشهادة</h3>
+
+      <div class="form-group">
+        <label for="studentNameInput">اسم الطالب:</label>
+        <input
+          class="form-control"
+          id="studentNameInput"
+          type="text"
+          placeholder="أدخل اسم الطالب"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="teacherNameInput">اسم المعلم:</label>
+        <input
+          class="form-control"
+          id="teacherNameInput"
+          type="text"
+          placeholder="أدخل اسم المعلم"
+          value="معلم المادة"
+        />
+      </div>
+
+      <div class="form-group" style="display: flex; gap: 8px; flex-wrap: wrap">
+        <button
+          class="nav-btn"
+          onclick="generateCertificate()"
+          style="background: #28a745"
+        >
+          إنشاء الشهادة
+        </button>
+        <button class="nav-btn" onclick="closeCertificateForm()">إلغاء</button>
+      </div>
+    </div>
+
+    <!-- عرض الشهادة -->
+    <div class="certificate-container" id="certificateContainer">
+      <div class="certificate-header">
+        <img id="certificateLogo" alt="شعار" class="certificate-logo" />
+        <h2 class="certificate-quiz-title" id="certificateQuizTitle">
+          عنوان الاختبار
+        </h2>
+      </div>
+
+      <h1 class="certificate-title">شهادة إنجاز</h1>
+
+      <div class="certificate-body">
+        <div class="student-name" id="certificateStudentName">اسم الطالب</div>
+
+        <div class="achievement-text">
+          تهانينا! لقد أتممت الاختبار التفاعلي بنجاح
+        </div>
+
+        <div class="score-text" id="certificateScoreText">
+          حققت نتيجة 20 من 25
+        </div>
+
+        <div class="achievement-text">
+          نظير جهودك المتميزة وإصرارك على التعلّم، نقدم لك هذه الشهادة تقديرًا
+          لإنجازك البارع
+        </div>
+
+        <div class="teacher-name" id="certificateTeacherName">
+          المعلم: اسم المعلم
+        </div>
+      </div>
+
+      <div class="certificate-footer">
+        <p>شهادة معتمدة من نظام الاختبارات التفاعلية</p>
+      </div>
+
+      <div class="certificate-buttons">
+        <button class="certificate-btn print" onclick="printCertificate()">
+          🖨️ طباعة الشهادة
+        </button>
+        <button class="certificate-btn" onclick="downloadCertificate()">
+          📥 حفظ كصورة
+        </button>
+        <button class="certificate-btn close" onclick="closeCertificate()">
+          ✕ إغلاق
+        </button>
+      </div>
+    </div>
   </body>
 </html>
